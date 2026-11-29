@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulatore Evoluzione Stelle di Piccola Massa (Nane Rosse)</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0d1117;color:#c9d1d9;margin:0;padding:20px;display:flex;flex-direction:column;align-items:center}
+h1{color:#58a6ff;margin:10px 0 5px;text-align:center}
+.subtitle{color:#8b949e;margin-bottom:22px;font-style:italic;text-align:center;max-width:760px;line-height:1.5}
+.wrap{width:100%;max-width:1040px}
+.panel{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:18px 22px;margin:0 0 20px;box-sizing:border-box;width:100%}
+.timeline-box{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin-bottom:20px}
+.timeline-box label{display:block;font-size:.8rem;color:#8b949e;margin-bottom:6px}
+.time-big{font-size:1.5rem;color:#f0f6fc;font-weight:bold;margin:4px 0 10px}
+input[type=range]{width:100%;accent-color:#1f6feb}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{background:#21262d;color:#c9d1d9;border:1px solid #30363d;padding:8px 14px;font-size:13px;border-radius:6px;cursor:pointer;transition:all .2s}
+button:hover{background:#30363d;border-color:#8b949e}
+button.active{background:#1f6feb;color:#fff;border-color:#58a6ff;box-shadow:0 0 8px rgba(31,111,235,.4)}
+.grid-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;width:100%;margin-bottom:20px}
+.phase-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,.3)}
+.phase-title{font-size:14px;font-weight:bold;color:#f0f6fc;margin-bottom:10px;min-height:56px;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.star-container{background:#0d1117;border-radius:8px;height:170px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px;padding:8px;border:1px dashed #30363d;margin-bottom:10px;overflow:hidden}
+.star{width:11px;height:11px;border-radius:50%;transition:transform .3s}
+.star:hover{transform:scale(1.6)}
+.s0{background:radial-gradient(circle,#ff8c66 30%,#ff4500 100%);box-shadow:0 0 5px rgba(255,69,0,.6)}
+.s1{background:radial-gradient(circle,#e6f2ff 30%,#7fb0ff 100%);box-shadow:0 0 7px rgba(120,170,255,.8)}
+.s2{background:radial-gradient(circle,#ff6a4d 30%,#a00 100%);box-shadow:0 0 8px rgba(255,40,0,.6);width:15px;height:15px}
+.s3{background:radial-gradient(circle,#fff 40%,#dfeaff 100%);box-shadow:0 0 8px rgba(255,255,255,.8);width:7px;height:7px}
+.s4{background:#21262d;border:1px solid #3d444d;width:7px;height:7px}
+.counter{font-size:24px;font-weight:bold;color:#58a6ff}
+.panel h2{color:#58a6ff;margin:0 0 10px;font-size:1.25rem}
+.panel h3{color:#79c0ff;margin:16px 0 4px;font-size:1rem}
+.panel p,.panel li{line-height:1.65;color:#b1bac4;font-size:.97rem}
+.panel ul,.panel ol{padding-left:22px}
+.panel strong{color:#e6edf3}
+table{width:100%;border-collapse:collapse;font-size:.83rem;display:block;overflow-x:auto;margin-top:8px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #30363d}
+th{color:#ff8c66;white-space:nowrap}
+td{color:#c9d1d9}
+.box{background:#0d1117;border-left:4px solid #58a6ff;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+#index-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 20px}
+#index-nav a{color:#58a6ff;border:1px solid #30363d;border-radius:999px;padding:5px 13px;font-size:.82rem;text-decoration:none}
+#index-nav a:hover{background:#1f2937}
+#sun-line{margin-top:10px;padding:10px 14px;background:#0d1117;border-left:4px solid #e3b341;border-radius:0 8px 8px 0;font-size:.93rem;color:#e3b341}
+footer{text-align:center;padding:22px;font-size:.82rem;color:#8b949e}
+a.inline{color:#58a6ff}
+</style>
+</head>
+<body>
+<h1>Il Destino delle Stelle di Piccola Massa</h1>
+<div class="subtitle">Simulatore dell'evoluzione di 100 nane rosse (da 0,08 a 0,5 masse solari) nel corso dei prossimi mille miliardi di anni e oltre, con la linea temporale del Sole come confronto. Vedi anche <a class="inline" href="../destino-del-sole/">Il Destino del Sole</a>.</div>
+
+<div class="wrap">
+<nav id="index-nav">
+<a href="#g-chi">Chi sono</a><a href="#g-vita">Perché vivono così a lungo</a><a href="#g-fine">Come finiranno</a><a href="#g-era">La fine dell'era delle stelle</a><a href="#g-pianeti">Pianeti e vita</a><a href="#g-vicine">Le più vicine</a><a href="#g-osservare">Da osservare</a><a href="#g-confronto">Confronto col Sole</a><a href="#g-faq">Domande</a>
+</nav>
+
+<div class="timeline-box">
+<label>Tempo a partire da oggi (scala non lineare)</label>
+<div class="time-big" id="time-big">Oggi</div>
+<input type="range" id="timeSlider" min="0" max="11" value="0" step="1" aria-label="Tempo da oggi">
+<div class="presets" id="presets"></div>
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.85rem;color:#8b949e"><input type="checkbox" id="exag" checked> Ingrandisci ×100 la durata delle fasi brevi (nana azzurra e gigante rossa): altrimenti ne vedresti quasi sempre 0 o 1</label>
+<div class="presets"><button id="btn-new">Genera un'altra popolazione di 100 stelle</button></div>
+</div>
+
+<div class="grid-container" id="grid"></div>
+
+<div class="panel" id="explain">
+<h2>Che cosa succede in questo momento</h2>
+<p id="text-explanation"></p>
+<div id="sun-line"></div>
+<div class="box"><strong>Nota importante.</strong> Tutte le fasi dopo la sequenza principale sono <strong>teoriche</strong>: l'Universo ha 13,8 miliardi di anni e nessuna nana rossa ha ancora finito l'idrogeno. I tempi sono stime di ordine di grandezza basate sui modelli (Laughlin, Bodenheimer e Adams, 1997). Per costruire la popolazione le masse sono estratte a caso da una distribuzione realistica (più stelle piccole che grandi) e tutte nascono insieme al Sole, 4,6 miliardi di anni fa. Passando il mouse su una stella vedi la sua massa e la sua vita in sequenza principale.</div>
+</div>
+
+<div class="panel" id="g-chi"><h2>Chi sono le nane rosse</h2>
+<p>Le nane rosse sono le stelle più piccole che fondono idrogeno in elio nel nucleo: hanno una massa fra circa <strong>0,08 e 0,5 volte quella del Sole</strong> (sotto circa 0,075-0,08 masse solari, cioè 75-80 masse di Giove, si hanno le nane brune, che non innescano l'idrogeno). Appartengono alla classe spettrale M, con temperature superficiali inferiori a circa 3.900 K (arancio-rosso), raggi fra 0,1 e 0,6 raggi solari e luminosità da circa 0,01% a circa 8% di quella del Sole.</p>
+<ul>
+<li><strong>Sono la maggioranza</strong>: circa tre stelle su quattro della Via Lattea sono nane rosse, e lo stesso vale tra le stelle più vicine al Sole.</li>
+<li><strong>Sono invisibili a occhio nudo</strong>: sono così deboli che praticamente nessuna si vede senza strumenti. La più luminosa, Lacaille 8760 (AX Microscopii), arriva a magnitudine 6,7, appena oltre il limite di una vista perfetta; la nostra vicina Proxima Centauri è di magnitudine 11.</li>
+<li><strong>Sono attive</strong>: molte sono «stelle a brillamenti», con improvvisi aumenti di luce e di raggi X. Proxima può diventare molto più luminosa nel giro di pochi minuti.</li>
+<li><strong>Il «salto di Jao»</strong>: nel 2018 Jao e collaboratori scoprirono una piccola lacuna nel diagramma H-R, intorno a 0,35 masse solari, dove le stelle cambiano struttura interna.</li></ul></div>
+
+<div class="panel" id="g-vita"><h2>Perché vivono così a lungo</h2>
+<ul>
+<li><strong>Bruciano pianissimo</strong>: la luminosità cresce molto in fretta con la massa, quindi una stella da 0,1 M☉ consuma il combustibile a un ritmo migliaia di volte più lento del Sole.</li>
+<li><strong>Bruciano quasi tutto l'idrogeno</strong>: il Sole può usarne soltanto circa il 10%, quello del nucleo, perché gli strati esterni non si mescolano con l'interno. Sotto circa 0,35 M☉ la stella è <strong>completamente convettiva</strong>: l'idrogeno viene rimescolato di continuo e arriva al nucleo, quindi quasi tutta la massa serve da combustibile. Fra 0,35 e 0,5 M☉ ci sono nucleo radiativo e involucro convettivo, e la frazione usata è minore.</li></ul>
+<table><thead><tr><th>Massa</th><th>Esempio</th><th>Vita in sequenza principale (stima)</th></tr></thead><tbody>
+<tr><td>0,08 M☉</td><td>TRAPPIST-1 (0,09)</td><td>circa 12.000 miliardi di anni (1,2 × 10¹³)</td></tr>
+<tr><td>0,1 M☉</td><td>Proxima (0,12)</td><td>circa 10.000 miliardi di anni (10¹³)</td></tr>
+<tr><td>0,25 M☉</td><td>Gliese 581 (0,31)</td><td>circa 1.000 miliardi di anni (10¹²)</td></tr>
+<tr><td>0,5 M☉</td><td>Lacaille 9352</td><td>circa 100 miliardi di anni (10¹¹)</td></tr>
+<tr><td>1 M☉</td><td>Sole</td><td>circa 10 miliardi di anni (10¹⁰)</td></tr></tbody></table>
+<p>Per confronto, l'Universo ha 13,8 miliardi di anni. Un miliardo di anni è meno di un decimillesimo della vita di una stella come Proxima.</p></div>
+
+<div class="panel" id="g-fine"><h2>Come finiranno (secondo i modelli)</h2>
+<ol>
+<li><strong>Sotto circa 0,25 M☉: nana azzurra.</strong> Quando l'idrogeno scarseggia, la stella, tutta convettiva, non si gonfia: il nucleo di elio si contrae e la stella diventa più calda e più azzurra, con una luminosità che aumenta sensibilmente. La fase dura soltanto alcuni miliardi di anni, brevissima rispetto alla vita precedente.</li>
+<li><strong>Fra circa 0,25 e 0,5 M☉: gigante rossa di piccola massa.</strong> Queste stelle, con nucleo radiativo, si gonfiano come giganti rosse, ma non raggiungono i 100 milioni di K necessari a innescare l'elio.</li>
+<li><strong>Nana bianca all'elio.</strong> Il nucleo di elio rimane e si raffredda, sostenuto dalla pressione di degenerazione degli elettroni. Ha una massa di circa 0,1-0,5 M☉ ed è composto solo di elio.</li>
+<li><strong>Nana nera.</strong> Dopo oltre 10¹⁵ anni (un milione di miliardi) una nana bianca si raffredda fino a non emettere più. Il simulatore usa questo valore come soglia.</li></ol>
+<div class="box"><strong>Ne esistono già?</strong> Nane bianche all'elio sono state osservate (le ELM, «extremely low mass», da 0,1 a 0,2 M☉), ma sono nate in modo diverso: in sistemi doppi, dove la compagna ha strappato gli strati esterni della stella ancora giovane. Nessuna nana azzurra, nessuna gigante da nana rossa e nessuna nana nera ha mai avuto il tempo di formarsi da una singola nana rossa.</div></div>
+
+<div class="panel" id="g-era"><h2>La fine dell'era delle stelle</h2>
+<p>Il cosmologo Fred Adams e Gregory Laughlin hanno descritto «le cinque ere dell'Universo» (1999). Le nane rosse sono le protagoniste del finale dell'<strong>Era Stellifera</strong>. I tempi sono indicativi e dipendono da ipotesi di fisica non ancora verificate.</p>
+<table><thead><tr><th>Era</th><th>Anni dal Big Bang (ordine di grandezza)</th><th>Che cosa accade</th></tr></thead><tbody>
+<tr><td>Primordiale</td><td>fino a circa 10⁶</td><td>Dal Big Bang alle prime stelle e galassie.</td></tr>
+<tr><td>Stellifera</td><td>da circa 10⁶ a 10¹⁴</td><td>Nascono stelle e galassie. Le ultime stelle a formarsi saranno nane rosse, intorno a 10¹⁴ anni, quando il gas sarà esaurito.</td></tr>
+<tr><td>Degenerata</td><td>da circa 10¹⁵ a 10³⁹</td><td>Restano nane bianche, stelle di neutroni e buchi neri, con rare collisioni. Le nane bianche si raffreddano verso lo stato di nane nere.</td></tr>
+<tr><td>Dei buchi neri</td><td>da circa 10⁴⁰ a 10¹⁰⁰</td><td>Se il protone decade, la materia svanisce; i buchi neri evaporano per la radiazione di Hawking.</td></tr>
+<tr><td>Oscura</td><td>oltre 10¹⁰⁰</td><td>Resta una diluita miscela di particelle.</td></tr></tbody></table></div>
+
+<div class="panel" id="g-pianeti"><h2>Pianeti e vita intorno alle nane rosse</h2>
+<p>Poiché le nane rosse sono tante e longeve, molti scienziati si chiedono se possano ospitare pianeti abitabili. I pro e i contro:</p>
+<ul>
+<li><strong>Zona abitabile vicinissima</strong>: dove l'acqua potrebbe essere liquida, a 0,02-0,2 UA dalla stella, i pianeti hanno anni di pochi giorni.</li>
+<li><strong>Rotazione sincrona</strong>: per le maree, probabilmente mostrano alla stella sempre la stessa faccia, con un emisfero sempre di giorno e l'altro sempre di notte. Un'atmosfera spessa potrebbe distribuire il calore.</li>
+<li><strong>Brillamenti</strong>: raggi X e ultravioletti intensi possono spogliare le atmosfere.</li>
+<li><strong>Giovinezza difficile</strong>: nella fase di pre-sequenza principale, che dura anche centinaia di milioni di anni, la stella è molto più luminosa e potrebbe far evaporare gli oceani.</li>
+<li><strong>Vita lunghissima</strong>: dall'altra parte, la stabilità dura migliaia di miliardi di anni.</li></ul>
+<h3>Sistemi planetari famosi</h3>
+<ul>
+<li><strong>TRAPPIST-1</strong> (40 anni luce, M8): 7 pianeti rocciosi di dimensioni simili alla Terra su orbite da 1,5 a 19 giorni (annunciati nel 2016-2017). Le osservazioni del telescopio spaziale Webb (2023) indicano che i pianeti più interni, b e c, non hanno atmosfere spesse; per gli altri le osservazioni sono in corso.</li>
+<li><strong>Proxima Centauri</strong> (4,24 anni luce): Proxima b (circa 1,07 masse terrestri, 11,2 giorni di periodo, in zona abitabile) e Proxima d (2022, circa 0,26 masse terrestri).</li>
+<li><strong>Stella di Barnard</strong> (6 anni luce): un pianeta confermato nel 2024 (Barnard b, circa 0,37 masse terrestri, 3,15 giorni) e altri candidati.</li>
+<li><strong>Stella di Teegarden</strong> (12,5 anni luce): due pianeti simili alla Terra (2019).</li>
+<li><strong>Gliese 876</strong> (15 anni luce): fu la prima nana rossa con pianeti (1998), un sistema di 4 pianeti con risonanze orbitali.</li>
+<li><strong>Gliese 581</strong> (20 anni luce): sistema con superterre; alcuni dei pianeti proposti sono controversi.</li></ul></div>
+
+<div class="panel" id="g-vicine"><h2>Le nane rosse più vicine</h2>
+<table><thead><tr><th>Stella</th><th>Distanza (a.l.)</th><th>Classe</th><th>Massa (M☉)</th><th>Magnitudine</th><th>Nota</th></tr></thead><tbody>
+<tr><td>Proxima Centauri</td><td>4,24</td><td>M5,5V</td><td>0,12</td><td>11,1</td><td>La più vicina; stella a brillamenti</td></tr>
+<tr><td>Stella di Barnard</td><td>5,96</td><td>M4V</td><td>0,14</td><td>9,5</td><td>Maggiore moto proprio: 10,4″ all'anno</td></tr>
+<tr><td>Wolf 359</td><td>7,86</td><td>M6V</td><td>0,11</td><td>13,5</td><td>Una delle nane rosse più deboli e giovani</td></tr>
+<tr><td>Lalande 21185</td><td>8,30</td><td>M2V</td><td>0,39-0,46</td><td>7,5</td><td>La più luminosa nana rossa del cielo boreale; Orsa Maggiore</td></tr>
+<tr><td>Ross 154</td><td>9,7</td><td>M3,5V</td><td>0,17</td><td>10,4</td><td>Sagittario</td></tr>
+<tr><td>Ross 248</td><td>10,3</td><td>M6V</td><td>0,14</td><td>12,3</td><td>Andromeda</td></tr>
+<tr><td>Lacaille 9352</td><td>10,7</td><td>M0,5V</td><td>circa 0,5</td><td>7,3</td><td>Pesce Australe; due superterre</td></tr>
+<tr><td>Ross 128</td><td>11,0</td><td>M4V</td><td>0,17</td><td>11,1</td><td>Vergine; ospita un pianeta</td></tr>
+<tr><td>Groombridge 34 (A+B)</td><td>11,6</td><td>M1,5V + M3,5V</td><td>0,38 + 0,15</td><td>8,1 / 11,1</td><td>Andromeda; due nane rosse</td></tr>
+<tr><td>Struve 2398 (A+B)</td><td>11,5</td><td>M3V + M3,5V</td><td>circa 0,35 + 0,3</td><td>8,9 / 9,7</td><td>Drago; doppia da vedere con un piccolo telescopio</td></tr>
+<tr><td>Stella di Teegarden</td><td>12,5</td><td>M7V</td><td>0,09-0,10</td><td>15,1</td><td>Due pianeti simili alla Terra</td></tr>
+<tr><td>Kruger 60 (A+B)</td><td>13,1</td><td>M3V + M4V</td><td>0,27 + 0,18</td><td>9,8 / 11,4</td><td>Cefeo</td></tr>
+<tr><td>Gliese 876</td><td>15,2</td><td>M4V</td><td>0,34</td><td>10,2</td><td>Quattro pianeti; Acquario</td></tr>
+<tr><td>Gliese 581</td><td>20,4</td><td>M3V</td><td>0,31</td><td>10,6</td><td>Bilancia</td></tr>
+<tr><td>TRAPPIST-1</td><td>40,7</td><td>M8V</td><td>0,09</td><td>18,8 (visibile)</td><td>7 pianeti rocciosi; Acquario</td></tr></tbody></table></div>
+
+<div class="panel" id="g-osservare"><h2>Da osservare con uno Skywatcher 130/900</h2>
+<p>Le nane rosse più luminose sono alla portata di un telescopio come il 130/900, da San Giorgio del Sannio:</p>
+<ul>
+<li><strong>Lalande 21185</strong> (magnitudine 7,5, Orsa Maggiore): si vede anche con un binocolo; in primavera è alta in cielo.</li>
+<li><strong>Struve 2398</strong> (Drago, magnitudine 8,9 e 9,7): una coppia di nane rosse, circumpolare, osservabile tutto l'anno.</li>
+<li><strong>Groombridge 34</strong> (Andromeda, 8,1 e 11,1): la compagna è più debole, ma si vede in un cielo scuro.</li>
+<li><strong>Stella di Barnard</strong> (Ofiuco, magnitudine 9,5): d'estate. Si sposta di 10,4″ all'anno: in 10 anni percorre circa 1,7′. Fotografala e confronta negli anni.</li>
+<li><strong>Kruger 60</strong> (Cefeo, 9,8 e 11,4) e <strong>Gliese 876</strong> (Acquario, magnitudine 10,2, bassa sull'orizzonte sud d'autunno).</li>
+<li><strong>Wolf 359</strong> (Leone, magnitudine 13,5): molto debole, serve un telescopio più grande.</li>
+<li>Proxima Centauri e TRAPPIST-1 non sono osservabili dall'Italia con strumenti amatoriali: Proxima è troppo a sud, TRAPPIST-1 è troppo debole.</li></ul></div>
+
+<div class="panel" id="g-confronto"><h2>Confronto col Sole</h2>
+<table><thead><tr><th></th><th>Nana rossa (0,1 M☉)</th><th>Sole (1 M☉)</th></tr></thead><tbody>
+<tr><td>Temperatura superficiale</td><td>circa 2.800 K</td><td>5.772 K</td></tr>
+<tr><td>Luminosità</td><td>circa 0,001 L☉</td><td>1 L☉</td></tr>
+<tr><td>Struttura</td><td>tutta convettiva</td><td>nucleo radiativo, involucro convettivo</td></tr>
+<tr><td>Idrogeno usato</td><td>quasi tutto</td><td>circa il 10%</td></tr>
+<tr><td>Vita in sequenza principale</td><td>circa 10.000 miliardi di anni</td><td>circa 10 miliardi di anni</td></tr>
+<tr><td>Fine</td><td>nana azzurra, poi nana bianca all'elio</td><td>gigante rossa, nebulosa planetaria e nana bianca di carbonio e ossigeno</td></tr></tbody></table></div>
+
+<div class="panel" id="g-faq"><h2>Domande frequenti</h2>
+<h3>Una nana rossa può diventare una supernova?</h3><p>No: servono almeno 8-10 masse solari. Una nana rossa, da sola, si spegne senza esplodere.</p>
+<h3>Perché le nane azzurre non si sono mai viste?</h3><p>Perché per diventarlo, sotto 0,25 masse solari, servono oltre mille miliardi di anni di sequenza principale: l'Universo ne ha 13,8 miliardi.</p>
+<h3>Il Sole è una nana gialla?</h3><p>Sì (classe G2V), ma non è «piccola»: è più massiccio di circa il 90% delle stelle della Via Lattea.</p>
+<h3>Quante nane rosse ci sono?</h3><p>Circa tre quarti delle stelle della Galassia: forse centinaia di miliardi solo nella Via Lattea.</p>
+<h3>Perché Proxima ha i brillamenti?</h3><p>Come molte nane rosse ha un forte campo magnetico, generato dalla convezione di tutta la stella, che accumula energia e la rilascia improvvisamente.</p>
+<h3>Qual è la stella più piccola possibile?</h3><p>Una stella con circa 0,08 masse solari (80 volte la massa di Giove), un raggio simile a quello di Giove (circa 0,09 raggi solari) e una temperatura di 2.000-2.500 K. Sotto questa massa si hanno le nane brune.</p></div>
+</div>
+<footer>Realizzato con l'I.A. su progetto di dr. Idolo Tedesco (idolo1958 Instagram)</footer>
+
+<script>
+const N = 100;
+const STEPS = [
+ { t: 0, label: "Oggi", short: "Oggi",
+   text: "Oggi tutte le nane rosse sono nella sequenza principale: hanno consumato appena una piccola frazione del combustibile. Nella parte più piccola della popolazione, sotto circa 0,35 masse solari, la stella è completamente convettiva e rimescola di continuo l'idrogeno.",
+   sun: "Sole: sequenza principale, con 4,6 miliardi di anni di età." },
+ { t: 5e9, label: "+5 miliardi di anni", short: "+5 mld",
+   text: "Fra 5 miliardi di anni le nane rosse non mostrano alcun cambiamento: sono ancora quasi giovani, con meno dello 0,1% della loro vita trascorsa.",
+   sun: "Sole: a fine sequenza principale; fra poco finirà l'idrogeno nel nucleo e diventerà una subgigante." },
+ { t: 7e9, label: "+7 miliardi di anni", short: "+7 mld",
+   text: "Le nane rosse continuano a splendere con la stessa luminosità di oggi. I pianeti intorno a stelle come TRAPPIST-1 godono di una stabilità termica eccezionale.",
+   sun: "Sole: gigante rossa, vicino al flash dell'elio (previsto fra circa 7,6 miliardi di anni)." },
+ { t: 8e9, label: "+8 miliardi di anni", short: "+8 mld",
+   text: "Il Sistema Solare ha una nuova stella centrale, ma le nane rosse della popolazione sono ancora tutte nella sequenza principale, come ci si attende.",
+   sun: "Sole: nana bianca di circa 0,54 masse solari, ancora caldissima (alcune decine di migliaia di K). La nebulosa planetaria si è già dispersa." },
+ { t: 1e11, label: "+100 miliardi di anni", short: "+100 mld",
+   text: "Dopo 100 miliardi di anni, più di sette volte l'età attuale dell'Universo, soltanto le stelle di massa più alta (vicine a 0,5 masse solari) stanno per finire l'idrogeno. Quelle sopra 0,25 masse solari si gonfieranno in giganti rosse, senza raggiungere la temperatura per bruciare l'elio.",
+   sun: "Sole: nana bianca fredda, ormai molto debole." },
+ { t: 3e11, label: "+300 miliardi di anni", short: "+300 mld",
+   text: "Le nane rosse più massicce della popolazione (fra circa 0,35 e 0,5 masse solari) hanno finito l'idrogeno nel nucleo: secondo i modelli si gonfiano in giganti rosse di piccola massa e poi diventano nane bianche all'elio. Le altre sono ancora in sequenza principale.",
+   sun: "Sole: nana bianca fredda, ormai molto debole." },
+ { t: 1e12, label: "+1.000 miliardi di anni (10¹²)", short: "+10¹² anni",
+   text: "A mille miliardi di anni la popolazione si divide: le stelle più massicce sono già nane bianche all'elio, mentre quelle intermedie stanno finendo il combustibile. Le stelle sotto 0,25 masse solari, sempre convettive, risultano ancora attive.",
+   sun: "Sole: nana bianca freddissima, quasi invisibile." },
+ { t: 3e12, label: "+3.000 miliardi di anni (3 × 10¹²)", short: "+3 × 10¹² anni",
+   text: "Quasi tutte le stelle sopra 0,25 masse solari sono ormai nane bianche all'elio. Le più piccole, che bruciano più lentamente, non hanno ancora finito: sono le uniche vere nane rosse rimaste. Cominciano a comparire le prime nane azzurre.",
+   sun: "Sole: nana bianca freddissima." },
+ { t: 1e13, label: "+10.000 miliardi di anni (10¹³)", short: "+10¹³ anni",
+   text: "Rimangono in sequenza principale solo le stelle più piccole (intorno a 0,08-0,1 masse solari), che bruciano più lentamente di tutte. Le altre sono diventate nane bianche all'elio.",
+   sun: "Sole: nana bianca freddissima." },
+ { t: 1e14, label: "+100.000 miliardi di anni (10¹⁴)", short: "+10¹⁴ anni",
+   text: "Anche le ultime nane rosse hanno esaurito l'idrogeno: l'Era Stellifera sta finendo. Non si formano più nuove stelle, perché il gas della Galassia è consumato. Restano nane bianche all'elio che si raffreddano.",
+   sun: "Sole: nana bianca freddissima, vicina alla temperatura dell'Universo." },
+ { t: 1e15, label: "+1 milione di miliardi di anni (10¹⁵)", short: "+10¹⁵ anni",
+   text: "Siamo all'inizio dell'Era Degenerata: le nane bianche più antiche sono quasi spente. Le prime nane nere stanno per comparire.",
+   sun: "Sole: sta diventando nana nera." },
+ { t: 1e16, label: "+10 milioni di miliardi di anni (10¹⁶)", short: "+10¹⁶ anni",
+   text: "Le nane bianche si sono raffreddate fino a diventare nane nere: oggetti freddi, invisibili, grandi come pianeti, in equilibrio con la radiazione di fondo. La luce delle stelle è un ricordo.",
+   sun: "Sole: nana nera (teorica)." }
+];
+const TITLES = [
+ "Sequenza principale<br>(nana rossa)",
+ "Nana azzurra<br>(sotto 0,25 M☉, teorica)",
+ "Gigante rossa di piccola massa<br>(0,25-0,5 M☉, teorica)",
+ "Nana bianca all'elio<br>(teorica)",
+ "Nana nera<br>(teorica)"
+];
+const AGE0 = 4.6e9, BLUE = 5e9, GIANT = 2e9, COOL = 1e15;
+let EXAG = true;   // se attivo, le fasi brevi durano 100 volte di più (solo per scopo didattico)
+const ANCH = [[0.08, 1.2e13], [0.10, 1.0e13], [0.25, 1.0e12], [0.50, 1.0e11]];
+
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function samplePop(seed) {
+    const r = rng(seed), a = Math.pow(0.08, -0.3), b = Math.pow(0.5, -0.3), arr = [];
+    for (let i = 0; i < N; i++) { const u = r(); arr.push(Math.pow(a - u * (a - b), -1 / 0.3)); }   // distribuzione di massa tipo Kroupa (indice 1,3)
+    return arr.sort((x, y) => x - y);
+}
+function tMS(m) {
+    for (let i = 0; i < ANCH.length - 1; i++) {
+        const [m1, t1] = ANCH[i], [m2, t2] = ANCH[i + 1];
+        if (m <= m2) { const f = (Math.log(m) - Math.log(m1)) / (Math.log(m2) - Math.log(m1)); return Math.exp(Math.log(t1) + f * (Math.log(t2) - Math.log(t1))); }
+    }
+    return ANCH[ANCH.length - 1][1];
+}
+function stage(m, T) {
+    const age = AGE0 + T, t1 = tMS(m);
+    if (age < t1) return 0;
+    const t2 = t1 + (m < 0.25 ? BLUE : GIANT) * (EXAG ? 100 : 1);
+    if (age < t2) return m < 0.25 ? 1 : 2;
+    return age < t2 + COOL ? 3 : 4;
+}
+function fmtYears(t) {
+    if (t >= 1e12) return (t / 1e12).toFixed(1).replace('.', ',') + " migliaia di miliardi di anni";
+    return Math.round(t / 1e9).toLocaleString('it-IT') + " miliardi di anni";
+}
+let pop = samplePop(2026), cur = 0;
+
+function render() {
+    const s = STEPS[cur], counts = [0, 0, 0, 0, 0], html = ["", "", "", "", ""];
+    pop.forEach(m => {
+        const k = stage(m, s.t); counts[k]++;
+        html[k] += '<div class="star s' + k + '" title="' + m.toFixed(2).replace('.', ',') + ' M☉ - vita in sequenza principale: circa ' + fmtYears(tMS(m)) + '"></div>';
+    });
+    for (let k = 0; k < 5; k++) {
+        document.getElementById('c' + k).innerHTML = html[k];
+        document.getElementById('n' + k).innerText = counts[k];
+    }
+    document.getElementById('time-big').innerText = s.label;
+    document.getElementById('timeSlider').value = cur;
+    let extra = '';
+    if (cur > 0) extra = ' In questo momento: ' + counts[0] + ' in sequenza principale, ' + counts[1] + ' nane azzurre, ' + counts[2] + ' giganti rosse, ' + counts[3] + ' nane bianche all\'elio e ' + counts[4] + ' nane nere.';
+    document.getElementById('text-explanation').innerHTML = s.text + extra;
+    document.getElementById('sun-line').innerText = s.sun;
+    document.querySelectorAll('#presets button').forEach((b, i) => b.classList.toggle('active', i === cur));
+}
+(function init() {
+    const g = document.getElementById('grid');
+    g.innerHTML = TITLES.map((t, k) => '<div class="phase-card"><div class="phase-title">' + t + '</div><div class="star-container" id="c' + k + '"></div><div class="counter" id="n' + k + '">0</div></div>').join('');
+    const p = document.getElementById('presets');
+    STEPS.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.short; b.onclick = () => { cur = i; render(); }; p.appendChild(b); });
+    document.getElementById('timeSlider').addEventListener('input', e => { cur = parseInt(e.target.value); render(); });
+    document.getElementById('exag').onchange = e => { EXAG = e.target.checked; render(); };
+    document.getElementById('btn-new').onclick = () => { pop = samplePop(Math.floor(Math.random() * 1e9)); render(); };
+    render();
+})();
+</script>
+</body>
+</html>
