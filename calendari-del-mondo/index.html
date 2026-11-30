@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendari del Mondo - Convertitore storico</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Roboto:wght@300;400;500&display=swap');
+*{box-sizing:border-box}
+body{margin:0;font-family:'Roboto',Arial,sans-serif;background:radial-gradient(circle at 20% 0%,#2a1f3d 0%,#14102a 45%,#0a0818 100%);color:#ece6ff;min-height:100vh;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 50px}
+header{text-align:center;padding:30px 10px 10px}
+h1{font-family:'Cinzel',serif;font-size:clamp(1.7rem,4.5vw,2.9rem);margin:0;background:linear-gradient(90deg,#ffd166,#ff9e7d,#c77dff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{margin:10px auto 0;max-width:760px;opacity:.9;font-size:1.05rem}
+.input-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,209,102,.35);border-radius:18px;padding:22px;margin:24px auto;max-width:760px;backdrop-filter:blur(8px)}
+.row{display:grid;grid-template-columns:.8fr 1.5fr 1fr 1fr 1.4fr;gap:10px}
+label{display:block;font-size:.8rem;color:#ffd9a0;margin-bottom:5px}
+input,select{width:100%;padding:11px;border-radius:10px;border:2px solid #3d3560;background:rgba(10,8,30,.85);color:#fff;font-size:1rem;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:#ffd166}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1;min-width:150px;background:linear-gradient(45deg,#ffb703,#ff6b9d);color:#1a1030;font-weight:700;border:none;border-radius:50px;padding:13px 20px;font-size:1.05rem;cursor:pointer;font-family:inherit}
+.btn.sec{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(199,125,255,.15);color:#e8d8ff;border:1px solid rgba(199,125,255,.45);border-radius:999px;padding:6px 12px;font-size:.8rem;cursor:pointer;font-family:inherit}
+.chip:hover{background:rgba(199,125,255,.3)}
+.error{color:#ff8a8a;margin-top:10px;text-align:center}.warn{color:#ffd166;margin-top:10px;font-size:.92rem}
+#results{display:none;margin-top:26px}
+#res-title{font-family:'Cinzel',serif;text-align:center;font-size:1.35rem;margin:0 0 20px;color:#ffd166}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.card{background:rgba(20,15,50,.88);border-radius:14px;padding:16px 18px;border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.card-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{margin:0 0 6px;font-size:1.05rem;color:#fff}
+.fam{font-size:.68rem;border:1px solid;border-radius:999px;padding:2px 9px;white-space:nowrap;margin-top:3px}
+.date{font-size:1.15rem;font-weight:500;color:#ffe9b5;margin:6px 0 10px;line-height:1.45}
+.why{font-size:.9rem;color:#d4cdee}
+.why b:first-child{color:#ffd166}
+.note{margin-top:10px;font-size:.82rem;color:#a9a0c9;border-left:3px solid #ffd166;padding-left:10px}
+.panel{background:rgba(14,10,36,.85);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px 26px;margin:26px 0}
+.panel h2{font-family:'Cinzel',serif;color:#ffd166;margin:0 0 10px;font-size:1.3rem}
+.panel h3{color:#ffb4d1;font-size:1rem;margin:16px 0 4px}
+.panel p,.panel li{font-size:.97rem;color:#dcd4f5}
+.box{background:rgba(255,209,102,.08);border-left:4px solid #ffd166;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.82rem;display:block;overflow-x:auto;margin-top:8px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+th{color:#ffd166;white-space:nowrap}
+.small{font-size:.8rem;color:#a9a0c9}
+#index-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 6px}
+#index-nav a{color:#ffd9a0;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 13px;font-size:.82rem;text-decoration:none}
+footer{text-align:center;padding:26px;font-size:.85rem;opacity:.75}
+@media(max-width:700px){.row{grid-template-columns:1fr 1fr}.row>div:nth-child(2){grid-column:span 1}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>⏳ CALENDARI DEL MONDO ⏳</h1>
+ <p class="subtitle">Scegli un giorno del calendario gregoriano (o giuliano): scopri la data corrispondente nei calendari dei Romani, degli Egizi, degli Ebrei, degli Arabi, dei Persiani, dei Cinesi, dei Maya e di molti altri, con la spiegazione di ogni differenza.</p>
+</header>
+<div class="input-box">
+ <div class="row">
+  <div><label for="day">Giorno</label><input type="number" id="day" min="1" max="31" placeholder="GG"></div>
+  <div><label for="month">Mese</label><select id="month"></select></div>
+  <div><label for="year">Anno</label><input type="number" id="year" min="1" max="9999" placeholder="AAAA"></div>
+  <div><label for="era">Era</label><select id="era"><option value="d">d.C.</option><option value="a">a.C.</option></select></div>
+  <div><label for="mode">La data è nel calendario</label><select id="mode"><option value="g">Gregoriano</option><option value="j">Giuliano</option></select></div>
+ </div>
+ <div class="btns"><button class="btn" id="btn-conv">Converti 🔎</button><button class="btn sec" id="btn-today">Oggi</button></div>
+ <div class="small" style="margin-top:10px">Gli storici scrivono le date prima del 1582 quasi sempre nel calendario giuliano: scegli «Giuliano» se la data viene da una fonte antica. Per gli anni a.C. il programma usa la numerazione storica (1 a.C. è seguito dall'1 d.C.).</div>
+ <div class="chips" id="examples"></div>
+ <div class="error" id="error"></div><div class="warn" id="warn"></div>
+</div>
+
+<div id="results"><h2 id="res-title"></h2><div class="grid" id="cards"></div></div>
+
+<nav id="index-nav" style="margin-top:34px"><a href="#g-perche">Perché tanti calendari</a><a href="#g-famiglie">Solari, lunari, lunisolari</a><a href="#g-variabili">Che cosa cambia</a><a href="#g-ere">Le ere a confronto</a><a href="#g-limiti">Precisione</a><a href="#g-glossario">Glossario</a></nav>
+
+<div class="panel" id="g-perche"><h2>Perché esistono tanti calendari</h2>
+<p>Un calendario serve a mettere ordine nel tempo, ma il cielo non conta in numeri interi. Tre fenomeni astronomici regolano la nostra vita, e nessuno è un multiplo esatto dell'altro:</p>
+<ul><li>il <b>giorno</b> (una rotazione della Terra): 24 ore;</li><li>il <b>mese lunare</b> (da una luna nuova alla successiva, detto sinodico): <b>29,530589 giorni</b>;</li><li>l'<b>anno tropico</b> (da un equinozio di primavera al successivo, cioè le stagioni): <b>365,242189 giorni</b>.</li></ul>
+<p>Dodici lunazioni fanno 354,37 giorni: undici giorni meno dell'anno solare. Chi fa partire i mesi dalla luna deve decidere cosa fare di questa differenza, e ogni civiltà ha scelto in modo diverso. Per questo, ogni calendario è un <i>compromesso</i> tra la Luna, il Sole e la vita pratica (religione, agricoltura, tasse, guerre).</p></div>
+
+<div class="panel" id="g-famiglie"><h2>Tre famiglie di calendari</h2>
+<table><thead><tr><th>Tipo</th><th>Segue</th><th>Esempi</th><th>Come risolve lo scarto</th></tr></thead><tbody>
+<tr><td><b>Solari</b></td><td>le stagioni (il Sole)</td><td>Egizio, giuliano, gregoriano, copto, persiano, repubblicano francese, indiano nazionale</td><td>Anni bisestili: un giorno in più ogni tot anni (giuliano: ogni 4; gregoriano: 97 ogni 400).</td></tr>
+<tr><td><b>Lunari</b></td><td>le fasi della Luna</td><td>Islamico (Hijri)</td><td>Non lo risolve: l'anno dura 354-355 giorni e le feste scorrono nelle stagioni, facendo il giro in circa 33 anni.</td></tr>
+<tr><td><b>Lunisolari</b></td><td>la Luna per i mesi, il Sole per l'anno</td><td>Ebraico, cinese, giapponese tradizionale, indù, babilonese, greco antico, romano pre-cesariano</td><td>Un mese aggiuntivo («embolismico» o «bisestile») ogni 2-3 anni: 7 volte in 19 anni nel calendario ebraico (ciclo di Metone) e nel cinese.</td></tr>
+<tr><td><b>Ciclici</b></td><td>contatori di giorni</td><td>Maya (Lungo Computo, Tzolk'in), azteco, settimana</td><td>Non sono legati agli astri: il tempo è una ruota che si ripete.</td></tr></tbody></table>
+<div class="box"><b>Il ciclo di Metone</b> (Atene, 432 a.C.): 235 mesi lunari corrispondono quasi esattamente a 19 anni solari (6.939,69 giorni contro 6.939,60). È il segreto dei calendari lunisolari ed è anche la ragione per cui la Pasqua torna alla stessa data ogni 19 anni circa.</div></div>
+
+<div class="panel" id="g-variabili"><h2>Che cosa cambia da un calendario all'altro</h2>
+<ol>
+<li><b>Che cosa si segue</b> (Sole, Luna o entrambi), da cui dipende la lunghezza dei mesi e dell'anno.</li>
+<li><b>La regola dei giorni extra</b>: l'anno bisestile del giuliano (ogni 4 anni) e del gregoriano (esclusi gli anni secolari non divisibili per 400); i 5 giorni epagomeni degli Egizi, dei Copti e dei Maya; i 13 mesi lunari dell'anno embolismico; i giorni complementari della Rivoluzione francese.</li>
+<li><b>Il capodanno</b>: 1° gennaio (Roma e il mondo moderno), 1° settembre (Bizantini), 25 marzo (stile dell'Incarnazione), Tishrei (settembre-ottobre) per gli Ebrei, equinozio di primavera per i Persiani, la seconda luna nuova dopo il solstizio d'inverno per i Cinesi, 22 settembre per i rivoluzionari francesi.</li>
+<li><b>L'era</b>, cioè il punto da cui si contano gli anni: la fondazione di Roma, l'Egira, la creazione del mondo, la nascita di Cristo, l'ascesa di un imperatore... In molte culture si contava dall'inizio del regno del sovrano.</li>
+<li><b>Il principio del giorno</b>: da mezzanotte (noi), dal tramonto (Ebrei, Islamici), dall'alba (Egizi, in parte Indiani).</li>
+<li><b>I nomi e la lunghezza dei mesi</b>: chi ricorda il nome del mese pensa a una divinità (Gennaio, Giano), a un imperatore (Luglio e Agosto, da Giulio Cesare e Augusto), a un numero (Settembre, Ottobre, Novembre e Dicembre erano il 7°, 8°, 9° e 10° mese quando l'anno romano cominciava a marzo) o a un evento naturale (Vendemmiaio, Termidoro).</li></ol></div>
+
+<div class="panel" id="g-ere"><h2>Le ere a confronto: da dove si contano gli anni</h2>
+<table><thead><tr><th>Era</th><th>L'anno 1 corrisponde a</th><th>Dove e quando si usa</th></tr></thead><tbody>
+<tr><td>Kali Yuga (India)</td><td>18 febbraio 3102 a.C. (giuliano)</td><td>Cosmologia indù: l'inizio dell'età attuale.</td></tr>
+<tr><td>Lungo Computo maya</td><td>11 agosto 3114 a.C. (gregoriano proleptico)</td><td>Civiltà maya classica (circa 250-900 d.C.), anche oggi per le cerimonie.</td></tr>
+<tr><td>Bizantina (Anno Mundi)</td><td>1° settembre 5509 a.C. (giuliano)</td><td>Impero bizantino, Russia fino al 1700.</td></tr>
+<tr><td>Ebraica (Anno Mundi)</td><td>7 ottobre 3761 a.C. (giuliano)</td><td>Ebrei, calendario religioso e civile in Israele.</td></tr>
+<tr><td>Imperatore Giallo (Cina)</td><td>2698 o 2697 a.C. (varie convenzioni)</td><td>Cina, usata da alcuni studiosi e dalle comunità cinesi.</td></tr>
+<tr><td>Dangi (Corea)</td><td>2333 a.C.</td><td>Mitica fondazione di Gojoseon, usata in Corea fino al 1961.</td></tr>
+<tr><td>Giapponese imperiale (kōki)</td><td>660 a.C. (11 febbraio)</td><td>Mitica fondazione del Giappone, molto usata fino al 1945.</td></tr>
+<tr><td>Buddhista</td><td>543 a.C.</td><td>Thailandia, Birmania, Sri Lanka.</td></tr>
+<tr><td>Olimpiadi</td><td>776 a.C. (estate)</td><td>Grecia antica, fino al 393 d.C.</td></tr>
+<tr><td>Ab Urbe condita (AUC)</td><td>753 a.C. (21 aprile)</td><td>Roma, per gli storici (Varrone).</td></tr>
+<tr><td>Nabonassar</td><td>26 febbraio 747 a.C. (giuliano)</td><td>Astronomi babilonesi e greci, fra cui Tolomeo.</td></tr>
+<tr><td>Seleucide</td><td>312 a.C. (autunno)</td><td>Vicino Oriente ellenistico; ancora nelle Chiese siriache.</td></tr>
+<tr><td>Vikram Samvat</td><td>57 a.C.</td><td>India settentrionale e Nepal.</td></tr>
+<tr><td>Era cristiana (<i>Anno Domini</i>)</td><td>1 d.C. (non esiste l'anno 0)</td><td>Calcolata da Dionigi il Piccolo nel 525; oggi quasi in tutto il mondo.</td></tr>
+<tr><td>Saka</td><td>78 d.C.</td><td>India, calendario nazionale dal 1957.</td></tr>
+<tr><td>Dei Martiri (copta)</td><td>29 agosto 284 d.C. (giuliano)</td><td>Egitto, Chiesa copta.</td></tr>
+<tr><td>Egira (Hijri)</td><td>16 luglio 622 d.C. (giuliano)</td><td>Mondo islamico.</td></tr>
+<tr><td>Solare Hijri</td><td>622 d.C.</td><td>Iran e Afghanistan.</td></tr>
+<tr><td>Repubblica cinese (Minguo)</td><td>1912</td><td>Taiwan.</td></tr>
+<tr><td>Repubblicana francese</td><td>22 settembre 1792</td><td>Francia, 1793-1805.</td></tr></tbody></table>
+<p class="small">Il computo del tempo con una «nascita di Cristo» al 1° gennaio dell'anno 1 contiene un errore storico: Gesù nacque probabilmente fra il 6 e il 4 a.C., prima della morte di Erode il Grande (4 a.C.). Dionigi il Piccolo non conosceva lo zero e l'anno successivo all'1 a.C. fu detto 1 d.C.: per questo gli astronomi usano la numerazione con l'anno 0 (1 a.C. = anno 0, 2 a.C. = anno -1).</p></div>
+
+<div class="panel" id="g-limiti"><h2>Quanto sono precisi i risultati</h2>
+<ul>
+<li><b>Sicuri</b>: giuliano, gregoriano, copto, etiope, egizio civile, repubblicano francese, ere (sono calcoli regolari).</li>
+<li><b>Calcolati con regole fisse, ma con una convenzione</b>: ebraico (regole del IV secolo, applicate all'indietro), maya (la correlazione con il nostro calendario è convenzionale), azteco (correlazione di Caso).</li>
+<li><b>Approssimati</b>: islamico (calcolo tabulare, può differire di 1-2 giorni dalla luna osservata), persiano (algoritmo di Jalaali, valido per i secoli attorno al presente), cinese (calcolo astronomico con precisione di pochi minuti: in rari casi può differire di un giorno), Vikram Samvat (solo l'anno).</li>
+<li><b>Prima delle riforme</b>: per date molto antiche, la data «giuliana» è un calcolo esteso all'indietro (il vero calendario romano prima del 45 a.C. era diverso), e il giorno ebraico e islamico comincia al tramonto precedente.</li></ul></div>
+
+<div class="panel" id="g-glossario"><h2>Glossario</h2>
+<ul>
+<li><b>Proleptico</b>: calendario esteso a date precedenti la sua introduzione (per esempio il gregoriano prima del 1582).</li>
+<li><b>Intercalazione</b>: l'aggiunta di un giorno o di un mese per far tornare il calendario in accordo con il cielo.</li>
+<li><b>Epagomeni</b>: i giorni «in più» fuori dai mesi, aggiunti alla fine dell'anno.</li>
+<li><b>Lunazione (mese sinodico)</b>: il tempo fra due lune nuove, 29,53 giorni.</li>
+<li><b>Anno tropico</b>: l'intervallo tra due equinozi di primavera, 365,2422 giorni; <b>anno siderale</b>: il ritorno alla stessa posizione rispetto alle stelle, 365,2564 giorni.</li>
+<li><b>Computus</b>: il calcolo della data della Pasqua.</li>
+<li><b>Tabulare</b>: calcolato con regole aritmetiche, senza osservare il cielo.</li>
+<li><b>Correlazione GMT</b>: la regola più usata per collegare il Lungo Computo maya al calendario europeo (da Goodman, Martínez e Thompson).</li></ul></div>
+</div>
+<footer>Realizzato con l'I.A. su progetto di dr. Idolo Tedesco (idolo1958 Instagram)</footer>
+
+<script>
+// ===== Nucleo di calcolo: tutto parte dal Numero di Giorno Giuliano (JDN) =====
+const floor = Math.floor, mod = (a, n) => ((a % n) + n) % n;
+function isGregLeap(y) { return mod(y, 4) === 0 && (mod(y, 100) !== 0 || mod(y, 400) === 0); }
+function isJulLeap(y) { return mod(y, 4) === 0; }
+function gregToJDN(y, m, d) { const a = floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3; return d + floor((153 * mm + 2) / 5) + 365 * yy + floor(yy / 4) - floor(yy / 100) + floor(yy / 400) - 32045; }
+function jdnToGreg(j) { const a = j + 32044, b = floor((4 * a + 3) / 146097), c = a - floor(146097 * b / 4), d = floor((4 * c + 3) / 1461), e = c - floor(1461 * d / 4), m = floor((5 * e + 2) / 153); return { d: e - floor((153 * m + 2) / 5) + 1, m: m + 3 - 12 * floor(m / 10), y: 100 * b + d - 4800 + floor(m / 10) }; }
+function julToJDN(y, m, d) { const a = floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3; return d + floor((153 * mm + 2) / 5) + 365 * yy + floor(yy / 4) - 32083; }
+function jdnToJul(j) { const c = j + 32082, d = floor((4 * c + 3) / 1461), e = c - floor(1461 * d / 4), m = floor((5 * e + 2) / 153); return { d: e - floor((153 * m + 2) / 5) + 1, m: m + 3 - 12 * floor(m / 10), y: d - 4800 + floor(m / 10) }; }
+const RD = j => j - 1721425;           // Rata Die: 1 = 1 gennaio dell'anno 1 (gregoriano proleptico)
+const fromRD = r => r + 1721425;
+function daysInMonthGreg(y, m) { return [31, isGregLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+function daysInMonthJul(y, m) { return [31, isJulLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+const weekday = j => mod(j + 1, 7);    // 0 = domenica
+
+// ===== Ebraico =====
+const HEB_EPOCH = -1373427;
+const hebLeap = y => mod(7 * y + 1, 19) < 7;
+const hebLastMonth = y => hebLeap(y) ? 13 : 12;
+function hebElapsed(y) {
+    const me = floor((235 * y - 234) / 19), pe = 12084 + 13753 * me, d = 29 * me + floor(pe / 25920);
+    return mod(3 * (d + 1), 7) < 3 ? d + 1 : d;
+}
+function hebCorr(y) { const a = hebElapsed(y - 1), b = hebElapsed(y), c = hebElapsed(y + 1); return c - b === 356 ? 2 : (b - a === 382 ? 1 : 0); }
+const hebNewYear = y => HEB_EPOCH + hebElapsed(y) + hebCorr(y);
+const hebYearDays = y => hebNewYear(y + 1) - hebNewYear(y);
+function hebMonthLen(y, m) {
+    const yd = hebYearDays(y);
+    if ([2, 4, 6, 10, 13].includes(m)) return 29;
+    if (m === 12 && !hebLeap(y)) return 29;
+    if (m === 8 && !(yd === 355 || yd === 385)) return 29;
+    if (m === 9 && (yd === 353 || yd === 383)) return 29;
+    return 30;
+}
+function hebToRD(y, m, d) {
+    let r = hebNewYear(y) + d - 1;
+    if (m < 7) { for (let k = 7; k <= hebLastMonth(y); k++) r += hebMonthLen(y, k); for (let k = 1; k < m; k++) r += hebMonthLen(y, k); }
+    else { for (let k = 7; k < m; k++) r += hebMonthLen(y, k); }
+    return r;
+}
+function rdToHeb(date) {
+    let y = floor((date - HEB_EPOCH) / (35975351 / 98496)) + 1;
+    while (hebNewYear(y) > date) y--;
+    while (hebNewYear(y + 1) <= date) y++;
+    let m = date < hebToRD(y, 1, 1) ? 7 : 1;
+    while (date > hebToRD(y, m, hebMonthLen(y, m))) m++;
+    return { y, m, d: date - hebToRD(y, m, 1) + 1 };
+}
+// ===== Islamico (tabulare) =====
+const ISL_EPOCH = 227015;
+const islToRD = (y, m, d) => d + 29 * (m - 1) + floor((6 * m - 1) / 11) + (y - 1) * 354 + floor((3 + 11 * y) / 30) + ISL_EPOCH - 1;
+function rdToIsl(date) {
+    const y = floor((30 * (date - ISL_EPOCH) + 10646) / 10631), prior = date - islToRD(y, 1, 1), m = floor((11 * prior + 330) / 325);
+    return { y, m, d: date - islToRD(y, m, 1) + 1 };
+}
+// ===== Copto ed Etiopico =====
+const COP_EPOCH = 103605, ETH_EPOCH = 2796;
+const copToRD = (ep, y, m, d) => ep - 1 + 365 * (y - 1) + floor(y / 4) + 30 * (m - 1) + d;
+function rdToCop(ep, date) { const y = floor((4 * (date - ep) + 1463) / 1461), m = floor((date - copToRD(ep, y, 1, 1)) / 30) + 1; return { y, m, d: date + 1 - copToRD(ep, y, m, 1) }; }
+// ===== Egizio civile (era di Nabonassar) =====
+const EGY_EPOCH = -272787;
+function rdToEgy(date) { const n = date - EGY_EPOCH, y = floor(n / 365) + 1, r = mod(n, 365); return { y, m: floor(r / 30) + 1, d: mod(r, 30) + 1 }; }
+// ===== Persiano (Solare Hijri) - algoritmo di Jalaali =====
+const JB = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+function jalCal(jy, noLeap) {
+    const bl = JB.length, gy = jy + 621; let leapJ = -14, jp = JB[0], jump = 0, jm;
+    if (jy < JB[0] || jy >= JB[bl - 1]) return null;
+    for (let i = 1; i < bl; i++) { jm = JB[i]; jump = jm - jp; if (jy < jm) break; leapJ += floor(jump / 33) * 8 + floor(mod(jump, 33) / 4); jp = jm; }
+    let n = jy - jp;
+    leapJ += floor(n / 33) * 8 + floor((mod(n, 33) + 3) / 4);
+    if (mod(jump, 33) === 4 && jump - n === 4) leapJ++;
+    const leapG = floor(gy / 4) - floor((floor(gy / 100) + 1) * 3 / 4) - 150, march = 20 + leapJ - leapG;
+    if (noLeap) return { gy, march };
+    if (jump - n < 6) n = n - jump + floor((jump + 4) / 33) * 33;
+    let leap = mod(mod(n + 1, 33) - 1, 4); if (leap === -1) leap = 4;
+    return { leap, gy, march };
+}
+function jdnToPersian(j) {
+    const gy = jdnToGreg(j).y; let jy = gy - 621; let r = jalCal(jy, false); if (!r) return null;
+    const j1 = gregToJDN(gy, 3, r.march); let k = j - j1, jm, jd;
+    if (k >= 0) { if (k <= 185) { jm = 1 + floor(k / 31); jd = mod(k, 31) + 1; return { y: jy, m: jm, d: jd }; } k -= 186; }
+    else { jy--; k += 179; if (r.leap === 1) k++; }
+    jm = 7 + floor(k / 30); jd = mod(k, 30) + 1; return { y: jy, m: jm, d: jd };
+}
+// ===== Maya e Azteco =====
+const MAYA_CORR = 584283;
+const TZ = ["Imix", "Ik'", "Ak'bal", "K'an", "Chikchan", "Kimi", "Manik'", "Lamat", "Muluk", "Ok", "Chuwen", "Eb'", "B'en", "Ix", "Men", "K'ib'", "Kab'an", "Etz'nab'", "Kawak", "Ajaw"];
+const HAAB = ["Pop", "Wo'", "Sip", "Sotz'", "Sek", "Xul", "Yaxk'in", "Mol", "Ch'en", "Yax", "Sak'", "Keh", "Mak", "K'ank'in", "Muwan", "Pax", "K'ayab'", "Kumk'u", "Wayeb'"];
+function maya(j) {
+    const d = j - MAYA_CORR; if (d < 0) return null;
+    const lc = [floor(d / 144000), floor(mod(d, 144000) / 7200), floor(mod(d, 7200) / 360), floor(mod(d, 360) / 20), mod(d, 20)];
+    const tn = mod(d + 3, 13) + 1, ti = mod(d + 19, 20), hp = mod(d + 348, 365);
+    return { lc, tn, ti, hm: floor(hp / 20), hd: mod(hp, 20), days: d, cr: mod(d + 0, 18980) };
+}
+const NAHUA = ["Cipactli", "Ehecatl", "Calli", "Cuetzpalin", "Coatl", "Miquiztli", "Mazatl", "Tochtli", "Atl", "Itzcuintli", "Ozomahtli", "Malinalli", "Acatl", "Ocelotl", "Cuauhtli", "Cozcacuauhtli", "Ollin", "Tecpatl", "Quiahuitl", "Xochitl"];
+function aztec(j) { const a = julToJDN(1521, 8, 13), d = j - a; return { n: mod(d, 13) + 1, s: mod(d + 4, 20) }; }
+// ===== Repubblicano francese =====
+const REP_START = [[1792, 9, 22], [1793, 9, 22], [1794, 9, 22], [1795, 9, 23], [1796, 9, 22], [1797, 9, 22], [1798, 9, 22], [1799, 9, 23], [1800, 9, 23], [1801, 9, 23], [1802, 9, 23], [1803, 9, 24], [1804, 9, 23], [1805, 9, 23]].map(a => gregToJDN(...a));
+const REP_END = gregToJDN(1805, 12, 31);
+function republican(j) {
+    if (j < REP_START[0] || j > REP_END) return null;
+    let y = REP_START.length; while (REP_START[y - 1] > j) y--;
+    const k = j - REP_START[y - 1];
+    return k < 360 ? { y, m: floor(k / 30) + 1, d: mod(k, 30) + 1 } : { y, m: 13, d: k - 359 };
+}
+// ===== Pasqua =====
+function easterGreg(y) { const a = y % 19, b = floor(y / 100), c = y % 100, d = floor(b / 4), e = b % 4, f = floor((b + 8) / 25), g = floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = floor((a + 11 * h + 22 * l) / 451); return { m: floor((h + l - 7 * m + 114) / 31), d: ((h + l - 7 * m + 114) % 31) + 1 }; }
+function easterJul(y) { const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7; return { m: floor((d + e + 114) / 31), d: ((d + e + 114) % 31) + 1 }; }
+// ===== Astronomia: Luna nuova e longitudine del Sole (per il calendario cinese) =====
+const rad = x => x * Math.PI / 180;
+function deltaT(y) {
+    let t;
+    if (y < 1700) { t = y - 1600; return 120 - 0.9808 * t - 0.01532 * t * t + t * t * t / 7129; }
+    if (y < 1800) { t = y - 1700; return 8.83 + 0.1603 * t + 0.0059285 * t * t - 0.00013336 * t ** 3 + t ** 4 / 1174000; }
+    if (y < 1860) { t = y - 1800; return 13.72 - 0.332447 * t + 0.0068612 * t * t + 0.0041116 * t ** 3 - 0.00037436 * t ** 4 + 0.0000121272 * t ** 5 - 0.0000001699 * t ** 6 + 0.000000000875 * t ** 7; }
+    if (y < 1900) { t = y - 1860; return 7.62 + 0.5737 * t - 0.251754 * t * t + 0.01680668 * t ** 3 - 0.0004473624 * t ** 4 + t ** 5 / 233174; }
+    if (y < 1920) { t = y - 1900; return -2.79 + 1.494119 * t - 0.0598939 * t * t + 0.0061966 * t ** 3 - 0.000197 * t ** 4; }
+    if (y < 1941) { t = y - 1920; return 21.20 + 0.84493 * t - 0.076100 * t * t + 0.0020936 * t ** 3; }
+    if (y < 1961) { t = y - 1950; return 29.07 + 0.407 * t - t * t / 233 + t ** 3 / 2547; }
+    if (y < 1986) { t = y - 1975; return 45.45 + 1.067 * t - t * t / 260 - t ** 3 / 718; }
+    if (y < 2005) { t = y - 2000; return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t ** 3 + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5; }
+    if (y < 2050) { t = y - 2000; return 62.92 + 0.32217 * t + 0.005589 * t * t; }
+    return -20 + 32 * ((y - 1820) / 100) ** 2 - 0.5628 * (2150 - y);
+}
+function newMoonJDE(k) {
+    const T = k / 1236.85;
+    let jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.00000015 * T ** 3 + 0.00000000073 * T ** 4;
+    const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+    const M = rad(mod(2.5534 + 29.10535670 * k - 0.0000014 * T * T - 0.00000011 * T ** 3, 360));
+    const Mp = rad(mod(201.5643 + 385.81693528 * k + 0.0107582 * T * T + 0.00001238 * T ** 3 - 0.000000058 * T ** 4, 360));
+    const F = rad(mod(160.7108 + 390.67050284 * k - 0.0016118 * T * T - 0.00000227 * T ** 3 + 0.000000011 * T ** 4, 360));
+    const O = rad(mod(124.7746 - 1.56375588 * k + 0.0020672 * T * T + 0.00000215 * T ** 3, 360));
+    const s = Math.sin;
+    jde += -0.40720 * s(Mp) + 0.17241 * E * s(M) + 0.01608 * s(2 * Mp) + 0.01039 * s(2 * F) + 0.00739 * E * s(Mp - M) - 0.00514 * E * s(Mp + M) + 0.00208 * E * E * s(2 * M)
+        - 0.00111 * s(Mp - 2 * F) - 0.00057 * s(Mp + 2 * F) + 0.00056 * E * s(2 * Mp + M) - 0.00042 * s(3 * Mp) + 0.00042 * E * s(M + 2 * F) + 0.00038 * E * s(M - 2 * F)
+        - 0.00024 * E * s(2 * Mp - M) - 0.00017 * s(O) - 0.00007 * s(Mp + 2 * M) + 0.00004 * s(2 * Mp - 2 * F) + 0.00004 * s(3 * M) + 0.00003 * s(Mp + M - 2 * F)
+        + 0.00003 * s(2 * Mp + 2 * F) - 0.00003 * s(Mp + M + 2 * F) + 0.00003 * s(Mp - M + 2 * F) - 0.00002 * s(Mp - M - 2 * F) - 0.00002 * s(3 * Mp + M) + 0.00002 * s(4 * Mp);
+    return jde;
+}
+function sunLon(jd) {
+    const T = (jd - 2451545) / 36525;
+    const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T, M = rad(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M) + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+    const om = 125.04 - 1934.136 * T;
+    return mod(L0 + C - 0.00569 - 0.00478 * Math.sin(rad(om)), 360);
+}
+function termJD(year, lon) {      // istante (JD, tempo universale) in cui il Sole raggiunge la longitudine lon, nell'anno indicato
+    let jd = 2451623.80984 + 365.242374 * (year - 2000) + (mod(lon, 360) / 360) * 365.2422;
+    for (let i = 0; i < 8; i++) { let diff = mod(lon - sunLon(jd) + 180, 360) - 180; jd += diff / 360 * 365.2422; if (Math.abs(diff) < 1e-6) break; }
+    return jd;
+}
+const tzBeijing = y => y >= 1929 ? 8 : 7.7611;
+const localDay = (jdUT, y) => floor(jdUT + 0.5 + tzBeijing(y) / 24);
+function nmLocal(k) { const jde = newMoonJDE(k), y = 2000 + (jde - 2451545) / 365.2425, jd = jde - deltaT(y) / 86400; return localDay(jd, y); }
+function solsticeLocal(y) { return localDay(termJD(y, 270), y); }
+function chinese(j) {
+    const g = jdnToGreg(j); if (g.y < 1645 || g.y > 2150) return null;
+    let sY = solsticeLocal(g.y) > j ? g.y - 1 : g.y;
+    const S0 = solsticeLocal(sY), S1 = solsticeLocal(sY + 1);
+    const kb = Math.round((S0 - 2451550.09766) / 29.530588861) - 2, nm = []; for (let i = 0; i < 20; i++) nm.push(nmLocal(kb + i));
+    let i0 = 0; while (nm[i0 + 1] <= S0) i0++;
+    let i1 = i0; while (nm[i1 + 1] <= S1) i1++;
+    const nMonths = i1 - i0;
+    const zq = []; for (let q = 0; q < 12; q++) { const lon = mod(270 + 30 * q, 360), yr = (lon >= 270 || q === 0) ? sY : sY + 1; zq.push(localDay(termJD(yr, lon), yr)); }
+    const months = []; let num = 11, leapDone = false;
+    for (let i = i0; i <= i1; i++) {
+        const start = nm[i], end = nm[i + 1] - 1;
+        let leap = false;
+        if (i > i0 && i < i1) {
+            const has = zq.some(z => z >= start && z <= end);
+            if (nMonths === 13 && !leapDone && !has) { leap = true; leapDone = true; }
+        }
+        if (i > i0) { if (!leap) num = num === 12 ? 1 : num + 1; }
+        months.push({ start, end, num, leap, lastOfSui: i === i1 });
+    }
+    let idx = months.length - 1; while (months[idx].start > j) idx--;
+    const mo = months[idx];
+    const cy = (mo.lastOfSui || mo.num <= 10) ? sY + 1 : sY;
+    let cyear = mo.num >= 11 && !mo.lastOfSui ? sY : sY + 1;
+    return { year: cyear, m: mo.num, leap: mo.leap, d: j - mo.start + 1, len: mo.end - mo.start + 1 };
+}
+
+// ===== Interfaccia e schede =====
+const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+const fy = y => y > 0 ? (y < 1000 ? y + " d.C." : String(y)) : (1 - y) + " a.C.";
+const fmtN = n => n.toLocaleString("it-IT");
+const roman = n => { const t = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]; let s = ""; for (const [v, r] of t) while (n >= v) { s += r; n -= v; } return s; };
+const mon = (g) => `${g.d} ${MESI[g.m - 1]} ${fy(g.y)}`;
+const HEB_M = ["Nisan", "Iyar", "Sivan", "Tammuz", "Av", "Elul", "Tishrei", "Cheshvan", "Kislev", "Tevet", "Shevat", "Adar", "Adar II"];
+const ISL_M = ["Muharram", "Safar", "Rabi' al-awwal", "Rabi' al-thani", "Jumada al-awwal", "Jumada al-thani", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qa'da", "Dhu al-Hijja"];
+const PER_M = ["Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"];
+const COP_M = ["Thout", "Paopi", "Hathor", "Kiahk", "Tobi", "Meshir", "Paremhat", "Paremoude", "Pashons", "Paoni", "Epip", "Mesori", "Pi Kogi Enavot (giorni epagomeni)"];
+const ETH_M = ["Meskerem", "Tikimt", "Hidar", "Tahsas", "Tir", "Yekatit", "Megabit", "Miazia", "Ginbot", "Sene", "Hamle", "Nehasse", "Pagume (giorni epagomeni)"];
+const EGY_M = ["Thoth", "Paophi", "Athyr", "Choiak", "Tybi", "Mechir", "Phamenoth", "Pharmouthi", "Pachons", "Payni", "Epiphi", "Mesore", "giorni epagomeni"];
+const EGY_S = ["Akhet, la piena del Nilo", "Akhet, la piena del Nilo", "Akhet, la piena del Nilo", "Akhet, la piena del Nilo", "Peret, l'emersione e la semina", "Peret, l'emersione e la semina", "Peret, l'emersione e la semina", "Peret, l'emersione e la semina", "Shemu, il raccolto", "Shemu, il raccolto", "Shemu, il raccolto", "Shemu, il raccolto", "i cinque giorni «sopra l'anno»"];
+const SAKA_M = ["Chaitra", "Vaisakha", "Jyaistha", "Asadha", "Sravana", "Bhadra", "Asvina", "Kartika", "Agrahayana", "Pausa", "Magha", "Phalguna"];
+const REP_M = ["Vendemmiaio", "Brumaio", "Frimaio", "Nevoso", "Piovoso", "Ventoso", "Germinale", "Fiorile", "Pratile", "Messidoro", "Termidoro", "Fruttidoro", "Sanculottidi"];
+const REP_D = ["Primidi", "Duodi", "Tridi", "Quartidi", "Quintidi", "Sextidi", "Septidi", "Octidi", "Nonidi", "Décadi"];
+const REP_S = ["Giorno della Virtù", "Giorno del Genio", "Giorno del Lavoro", "Giorno dell'Opinione", "Giorno delle Ricompense", "Giorno della Rivoluzione"];
+const ROM_ACC = ["Ianuarias", "Februarias", "Martias", "Apriles", "Maias", "Iunias", "Iulias", "Augustas", "Septembres", "Octobres", "Novembres", "Decembres"];
+const ROM_ABL = ["Ianuariis", "Februariis", "Martiis", "Aprilibus", "Maiis", "Iuniis", "Iuliis", "Augustis", "Septembribus", "Octobribus", "Novembribus", "Decembribus"];
+const STEMS = [["甲", "Jiǎ", "Legno"], ["乙", "Yǐ", "Legno"], ["丙", "Bǐng", "Fuoco"], ["丁", "Dīng", "Fuoco"], ["戊", "Wù", "Terra"], ["己", "Jǐ", "Terra"], ["庚", "Gēng", "Metallo"], ["辛", "Xīn", "Metallo"], ["壬", "Rén", "Acqua"], ["癸", "Guǐ", "Acqua"]];
+const BRANCH = [["子", "Zǐ", "Topo"], ["丑", "Chǒu", "Bue"], ["寅", "Yín", "Tigre"], ["卯", "Mǎo", "Coniglio"], ["辰", "Chén", "Drago"], ["巳", "Sì", "Serpente"], ["午", "Wǔ", "Cavallo"], ["未", "Wèi", "Capra"], ["申", "Shēn", "Scimmia"], ["酉", "Yǒu", "Gallo"], ["戌", "Xū", "Cane"], ["亥", "Hài", "Maiale"]];
+const NAHUA_IT = ["coccodrillo", "vento", "casa", "lucertola", "serpente", "morte", "cervo", "coniglio", "acqua", "cane", "scimmia", "erba", "canna", "giaguaro", "aquila", "avvoltoio", "movimento", "coltello di selce", "pioggia", "fiore"];
+const ERAS_JP = [[gregToJDN(2019, 5, 1), "令和", "Reiwa", 2019], [gregToJDN(1989, 1, 8), "平成", "Heisei", 1989], [gregToJDN(1926, 12, 25), "昭和", "Shōwa", 1926], [gregToJDN(1912, 7, 30), "大正", "Taishō", 1912], [gregToJDN(1868, 10, 23), "明治", "Meiji", 1868]];
+
+function romanDate(jul) {
+    const { y, m, d } = jul, len = daysInMonthJul(y, m), long = [3, 5, 7, 10].includes(m), nones = long ? 7 : 5, ides = long ? 15 : 13, nx = m % 12;
+    if (d === 1) return `Kalendis ${ROM_ABL[m - 1]}`;
+    if (d < nones) { const n = nones - d + 1; return n === 2 ? `pridie Nonas ${ROM_ACC[m - 1]}` : `ante diem ${roman(n)} Nonas ${ROM_ACC[m - 1]}`; }
+    if (d === nones) return `Nonis ${ROM_ABL[m - 1]}`;
+    if (d < ides) { const n = ides - d + 1; return n === 2 ? `pridie Idus ${ROM_ACC[m - 1]}` : `ante diem ${roman(n)} Idus ${ROM_ACC[m - 1]}`; }
+    if (d === ides) return `Idibus ${ROM_ABL[m - 1]}`;
+    if (m === 2 && len === 29 && d === 24) return "ante diem bis sextum Kalendas Martias";
+    const n = len - d + 2; return n === 2 ? `pridie Kalendas ${ROM_ACC[nx]}` : `ante diem ${roman(n)} Kalendas ${ROM_ACC[nx]}`;
+}
+const gregAdoption = [
+    ["Spagna, Portogallo, Stati italiani cattolici, Polonia", [1582, 10, 15], "Prima della riforma, 4 ottobre 1582 (giuliano) fu seguito da 15 ottobre."],
+    ["Francia", [1582, 12, 20], "Il 9 dicembre 1582 fu seguito dal 20."],
+    ["Germania protestante, Danimarca e Norvegia", [1700, 3, 1], "Il 18 febbraio 1700 (giuliano) fu seguito dal 1° marzo."],
+    ["Gran Bretagna e colonie americane", [1752, 9, 14], "Il 2 settembre 1752 fu seguito dal 14: undici giorni «spariti»."],
+    ["Svezia (con Finlandia)", [1753, 3, 1], "Il 17 febbraio 1753 fu seguito dal 1° marzo."],
+    ["Giappone", [1873, 1, 1], "Dal calendario lunisolare tradizionale al gregoriano: il 2 dicembre 1872 fu seguito dal 1° gennaio 1873."],
+    ["Russia (governo bolscevico)", [1918, 2, 14], "Il 31 gennaio 1918 fu seguito dal 14 febbraio."],
+    ["Bulgaria", [1916, 4, 14], "Il 31 marzo 1916 fu seguito dal 14 aprile."],
+    ["Romania", [1919, 4, 14], "Il 31 marzo 1919 fu seguito dal 14 aprile."],
+    ["Grecia", [1923, 3, 1], "Il 15 febbraio 1923 fu seguito dal 1° marzo."],
+    ["Turchia", [1926, 1, 1], "Dal 1° gennaio 1926 il gregoriano sostituì il calendario Rumi (ottomano) e quello dell'Egira."]
+];
+
+function buildCards(jdn, input) {
+    const C = [], g = jdnToGreg(jdn), jl = jdnToJul(jdn), r = RD(jdn), wd = weekday(jdn);
+    const add = (t, fam, date, why, note) => C.push({ t, fam, date, why, note: note || "" });
+    // 1) Il filo comune: il giorno
+    const dy = jdn - gregToJDN(g.y, 1, 1) + 1;
+    add("Il giorno: il filo che unisce tutti", "Giorno",
+        `${GIORNI[wd]} • giorno giuliano n. ${fmtN(jdn)}`,
+        `Tutti i calendari contano i giorni, e il giorno è l'unità che resta uguale per tutti. Gli astronomi li numerano di seguito dal 1° gennaio del 4713 a.C. (calendario giuliano): è il «Numero di Giorno Giuliano», il pivot di questo programma. Il ciclo della settimana, di 7 giorni, non si è mai interrotto: anche nella riforma del 1582 il giovedì 4 ottobre fu seguito dal venerdì 15. Per le feste ebraiche e islamiche il giorno inizia al tramonto, non a mezzanotte: la data qui sotto si riferisce al giorno civile (da mezzanotte).`,
+        `Giorno n. ${dy} dell'anno gregoriano. Rata Die (conteggio dei calcolatori storici): ${fmtN(r)}.`);
+    // 2) Gregoriano e Giuliano
+    const delta = (gregToJDN(g.y, g.m, g.d)) - julToJDN(g.y, g.m, g.d);
+    add("Calendario gregoriano", "Solare", mon(g),
+        `Il calendario di Giulio Cesare (45 a.C.) dava all'anno 365,25 giorni, mentre l'anno tropico (da equinozio a equinozio) dura 365,2422: ogni anno lo scarto era di circa 11 minuti e a metà del Cinquecento si era accumulato un ritardo di 10 giorni, con l'equinozio a metà marzo e la data della Pasqua fuori fase. Papa Gregorio XIII, con la bolla «Inter gravissimas» (24 febbraio 1582), tolse 10 giorni (dopo il 4 ottobre 1582 si passò al 15) e cambiò la regola: sono bisestili gli anni divisibili per 4, ma non quelli secolari, tranne se divisibili per 400. L'anno medio diventa di 365,2425 giorni (uno scarto di un giorno ogni circa 3.200 anni).`,
+        g.y < 1582 || (g.y === 1582 && (g.m < 10 || (g.m === 10 && g.d < 15))) ? "Prima del 15 ottobre 1582 questa è una data gregoriana «proleptica»: estesa al passato per comodità dei calcoli, ma mai usata allora." : "");
+    add("Calendario giuliano", "Solare", mon(jl),
+        `Introdotto da Giulio Cesare nel 46-45 a.C. con la consulenza dell'astronomo alessandrino Sosigene: 12 mesi di lunghezza fissa e un giorno in più ogni 4 anni. Rimase in uso in tutta Europa per oltre 1.600 anni. In questa data il calendario gregoriano è ${delta > 0 ? 'avanti di ' + delta : (delta < 0 ? 'indietro di ' + (-delta) : 'allineato (differenza 0)')} ${Math.abs(delta) === 1 ? 'giorno' : 'giorni'} rispetto al giuliano (oggi la differenza è di 13 giorni e cresce di 3 giorni ogni 400 anni). Il giuliano lo usano ancora le Chiese ortodosse per le feste fisse, per cui il Natale ortodosso cade il 25 dicembre giuliano, cioè il 7 gennaio gregoriano.`,
+        `Per le date prima dell'8 d.C. circa i pontefici romani sbagliarono a inserire i giorni bisestili (ogni 3 anni, invece di 4): l'ordine regolare fu ripristinato da Augusto.`);
+    // 3) Roma
+    const auc = jl.y + 753;
+    add("Calendario romano", "Solare (con ere)", `${romanDate(jl)}${auc >= 1 ? `, anno ${fmtN(auc)} ab Urbe condita` : ""}`,
+        `I Romani non numeravano i giorni da 1 a 31, ma li contavano all'indietro a partire da tre giorni fissi del mese: le <b>Calende</b> (il 1°, dal verbo «calare», chiamare: i pontefici annunciavano la luna nuova), le <b>None</b> (il 5, o il 7 in marzo, maggio, luglio e ottobre) e le <b>Idi</b> (il 13, o il 15 nei mesi lunghi, in origine la luna piena). Si diceva «ante diem V Idus Martias» (il quinto giorno prima delle Idi di marzo), contando anche il giorno di partenza. Gli anni erano indicati con i nomi dei consoli; gli storici posteriori, come Varrone, contarono invece dalla fondazione di Roma (<i>ab Urbe condita</i>, 21 aprile 753 a.C.), da cui AUC.`,
+        (jl.y < -44 ? "Prima del 45 a.C. il calendario romano effettivo era diverso: 355 giorni con un mese intercalare (Mercedonius) aggiunto dai pontefici, spesso per convenienza politica; Cesare dovette imporre un anno di 445 giorni («anno della confusione», 46 a.C.). Qui è mostrata la corrispondenza con il calendario giuliano esteso all'indietro. " : "") + "Nei giorni bisestili, i Romani ripetevano il sesto giorno prima delle Calende di marzo («bis sextum»): da qui l'aggettivo «bisestile».");
+    // 4) Egizio
+    const eg = rdToEgy(r);
+    add("Calendario civile dell'antico Egitto", "Solare (365 giorni, senza anni bisestili)", `${eg.d} ${EGY_M[eg.m - 1]}${eg.m <= 12 ? " (stagione " + EGY_S[eg.m - 1] + ")" : ""}, anno ${fmtN(eg.y)} dell'era di Nabonassar`,
+        `Gli Egizi avevano un calendario di 12 mesi di 30 giorni più 5 giorni «epagomeni» (aggiunti all'anno, dedicati alla nascita degli dèi Osiride, Horus, Seth, Iside e Nefti): 365 giorni, senza anni bisestili. Poiché l'anno tropico è più lungo di circa un quarto di giorno, il calendario si spostava di un giorno ogni 4 anni rispetto alle stagioni: dopo 1.460 anni (ciclo sotiaco) tornava in fase con il sorgere di Sirio, che annunciava la piena del Nilo. Nel 238 a.C. il decreto di Canopo propose un giorno bisestile ogni 4 anni, senza successo; fu Augusto, nel 26-25 a.C., a creare il calendario alessandrino (poi copto). I mesi hanno i nomi greci; i numeri degli anni si contavano dal regno di ogni faraone. L'astronomo Tolomeo usò l'era di Nabonassar (26 febbraio 747 a.C. giuliano), qui mostrata.`,
+        eg.y <= 0 ? "Data anteriore all'era di Nabonassar: giorno e mese sono calcolati all'indietro con lo stesso ciclo di 365 giorni; l'anno è convenzionale." : (jl.y > 300 ? "Dopo il periodo romano il calendario civile egizio non è più in uso: la data mostrata è la proiezione del ciclo di 365 giorni, senza anni bisestili. " : "") + "I nomi dei mesi sono quelli greci.");
+    // 5) Copto, Etiope
+    if (r >= COP_EPOCH) { const c = rdToCop(COP_EPOCH, r); add("Calendario copto (Chiesa copta, Egitto)", "Solare", `${c.d} ${COP_M[c.m - 1]}, anno ${fmtN(c.y)} dei Martiri`,
+        `Discende dal calendario egizio riformato da Augusto: 12 mesi di 30 giorni più 5 giorni (6 negli anni bisestili: ogni 4 anni, come nel giuliano). Il capodanno (Nayrouz) cade l'11 settembre gregoriano (il 12 prima di un anno gregoriano bisestile). Gli anni si contano dall'«era dei Martiri» (<i>Anno Martyrum</i>), che parte dal 29 agosto 284 d.C. (giuliano), l'inizio del regno di Diocleziano, il cui regno fu segnato da una persecuzione dei cristiani. Si usa ancora per la liturgia e per i lavori agricoli in Egitto.`, ""); }
+    else add("Calendario copto", "Solare", "—", "L'era dei Martiri comincia nel 284 d.C.: per date anteriori non è definita.", "");
+    if (r >= ETH_EPOCH) { const c = rdToCop(ETH_EPOCH, r); add("Calendario etiope (Etiopia ed Eritrea)", "Solare", `${c.d} ${ETH_M[c.m - 1]}, anno ${fmtN(c.y)} (Amete Mihret)`,
+        `Ha la stessa struttura del calendario copto (12 mesi di 30 giorni e un tredicesimo mese di 5 o 6 giorni), ma con un'era diversa: l'«era dell'Incarnazione» fa nascere Cristo 7 o 8 anni dopo il computo di Dionigi il Piccolo, ereditato da Alessandria. Per questo l'anno etiope ha 7 anni in meno del nostro da settembre a dicembre e 8 anni in meno da gennaio al capodanno etiope. È il calendario civile ufficiale dell'Etiopia, dove l'anno 2000 fu festeggiato nel settembre 2007.`, ""); }
+    // 6) Ebraico
+    if (r >= HEB_EPOCH) { const h = rdToHeb(r), leap = hebLeap(h.y); const mn = h.m === 12 && leap ? "Adar I" : HEB_M[h.m - 1];
+        add("Calendario ebraico", "Lunisolare", `${h.d} ${mn} ${fmtN(h.y)} (anno ${leap ? "embolismico, di 13 mesi" : "comune, di 12 mesi"})`,
+        `Mesi lunari (di 29 o 30 giorni, dalla luna nuova) e anni solari: per non sfasarsi dalle stagioni (la Pasqua ebraica, Pesach, deve cadere in primavera) si aggiunge un tredicesimo mese, Adar II, 7 volte ogni 19 anni (ciclo di Metone). Dal IV secolo d.C. i mesi non si osservano più: si calcolano con regole fisse. L'anno inizia a Tishrei (Rosh Hashanah, in settembre-ottobre) e il computo parte dalla creazione del mondo (<i>Anno Mundi</i>), fissata da calcoli rabbinici nel 3761 a.C. Il giorno inizia al tramonto del giorno prima.`,
+        "Per le date prima della codificazione (circa 359 d.C.) è una ricostruzione con le regole attuali, non il calendario osservato dell'epoca.");
+    } else add("Calendario ebraico", "Lunisolare", "—", "Il computo ebraico inizia dalla creazione, 7 ottobre 3761 a.C. (giuliano): per date anteriori non è definito.", "");
+    // 7) Islamico
+    if (r >= ISL_EPOCH) { const s = rdToIsl(r);
+        add("Calendario islamico (Hijri)", "Lunare puro", `${s.d} ${ISL_M[s.m - 1]} ${fmtN(s.y)} H`,
+        `È un calendario puramente lunare: 12 mesi di 29 o 30 giorni, per 354 giorni (355 negli anni bisestili): è più breve di quello solare di circa 11 giorni, perciò le date islamiche scorrono nelle stagioni e Ramadan cade in ogni periodo dell'anno ogni circa 33 anni. Il Corano vieta l'intercalazione (Sura 9). L'era Hijra comincia con l'emigrazione di Maometto dalla Mecca a Medina, nel 622 d.C. (16 luglio 622 giuliano, convenzionalmente). Ogni mese inizia con l'avvistamento della luna nuova.`,
+        "Qui è usato il computo tabulare (aritmetico): nella realtà ogni mese comincia quando si osserva la luna crescente, per cui la data locale può differire di 1-2 giorni. L'Arabia Saudita usa il calendario Umm al-Qura, calcolato astronomicamente.");
+    } else add("Calendario islamico", "Lunare puro", "—", "L'era dell'Egira comincia nel 622 d.C.: per date anteriori non è definita.", "");
+    // 8) Persiano
+    const pe = jdnToPersian(jdn);
+    if (pe && pe.y >= 1) add("Calendario persiano (Solare Hijri, Iran e Afghanistan)", "Solare astronomico", `${pe.d} ${PER_M[pe.m - 1]} ${fmtN(pe.y)} S.H.`,
+        `L'anno comincia con l'equinozio di primavera (Nowruz, «nuovo giorno», festeggiato da oltre 3.000 anni): il 1° Farvardin è il giorno in cui cade l'equinozio, se avviene prima di mezzogiorno a Teheran, altrimenti il giorno dopo. I primi sei mesi hanno 31 giorni, i successivi cinque 30 e l'ultimo 29 (30 negli anni bisestili). Il calendario fu riformato nel 1079 dal poeta e astronomo Omar Khayyam («calendario Jalali»), il cui calcolo è tuttora più preciso del gregoriano. L'era parte dalla Egira (622 d.C.), come per quello islamico, ma con anni solari.`,
+        "Calcolato con l'algoritmo di Jalaali, valido per gli anni persiani da -61 a 3177.");
+    else add("Calendario persiano", "Solare astronomico", "—", "Il calendario persiano (era Hijri) comincia nel 622 d.C.: per date anteriori non è definito.", "");
+    // 9) Cinese
+    const ch = chinese(jdn);
+    if (ch) {
+        const idx = mod(ch.year - 4, 60), st = STEMS[mod(idx, 10)], br = BRANCH[mod(idx, 12)], yin = mod(idx, 2) === 0 ? "yang" : "yin";
+        add("Calendario cinese (lunisolare)", "Lunisolare", `Anno ${st[0]}${br[0]} (${st[1]}-${br[1]}): ${br[2]} di ${st[2]} (${yin}) • mese ${ch.m}${ch.leap ? " bisestile" : ""}, giorno ${ch.d}`,
+        `I mesi cominciano con la luna nuova (29 o 30 giorni) e per tenere l'anno agganciato alle stagioni si aggiunge ogni 2-3 anni un mese bisestile: è il primo mese dell'anno che non contiene un «termine solare principale» (uno dei 12 punti dell'eclittica distanti 30°, come i solstizi). Il Capodanno (Chunjie) è la seconda luna nuova dopo il solstizio d'inverno, tra il 21 gennaio e il 20 febbraio. Gli anni non hanno un numero ufficiale: si nominano con un ciclo di 60 anni, ottenuto combinando 10 «tronchi celesti» (legati ai cinque elementi, in forma yang e yin) e 12 «rami terrestri» (i dodici animali). Il ciclo ricomincia ogni 60 anni (1984 fu Jiǎzǐ, Topo di Legno).`,
+        "Il calcolo è astronomico con l'ora di Pechino; per le date anteriori al 1929 si usa il tempo locale di Pechino. In rari casi limite (luna nuova vicina a mezzanotte) può differire di un giorno dagli almanacchi. Valido dal 1645, quando la Cina adottò la regola astronomica attuale.");
+    } else add("Calendario cinese", "Lunisolare", "—", "Il calcolo è disponibile solo per gli anni dal 1645 al 2150: prima di allora i calendari cinesi usavano regole diverse (per esempio Taichu, Dayan, Shoushi), cambiate più di 100 volte nella storia.", "");
+    // 10) Giappone
+    let jp = "—", jpn = "";
+    for (const e of ERAS_JP) if (jdn >= e[0]) { jp = `${e[1]} ${e[2]} ${g.y - e[3] + 1}`; break; }
+    const kōki = g.y >= -659 ? g.y + 660 : null;
+    add("Calendario giapponese", "Ere imperiali", `${jp === "—" ? "Era anteriore al Meiji" : "Era " + jp}${kōki ? " • anno imperiale (kōki) " + fmtN(kōki) : ""}`,
+        `In Giappone gli anni si contano da secoli con le «ere» (<i>nengō</i>) legate al regno di ogni imperatore, in uso dal 645 d.C. Oggi si cambia nome all'inizio di ogni regno: Meiji (1868), Taishō (1912), Shōwa (1926), Heisei (1989) e Reiwa (dal 1° maggio 2019). Il primo anno comincia con la data di ascesa, e al 1° gennaio successivo si passa al secondo. L'«anno imperiale» (kōki) conta dalla fondazione leggendaria del Giappone da parte dell'imperatore Jimmu, nel 660 a.C. Fino al 2 dicembre 1872 si usava il calendario lunisolare di origine cinese; dal 1° gennaio 1873 il gregoriano.`,
+        "Tra il 1868 e il 1872 le date giapponesi seguivano ancora il calendario lunisolare: qui il passaggio da un'era all'altra è indicato con le date gregoriane. Le ere precedenti il Meiji (Keiō, Genji, ...) non sono elencate.");
+    // 11) India
+    const sg = ((y) => { let gy = g.y, st = gregToJDN(gy, 3, isGregLeap(gy) ? 21 : 22); if (jdn < st) { gy--; st = gregToJDN(gy, 3, isGregLeap(gy) ? 21 : 22); } const lens = [isGregLeap(gy) ? 31 : 30, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 30]; let k = jdn - st, m = 0; while (k >= lens[m]) { k -= lens[m]; m++; } return { y: gy - 78, m, d: k + 1, gy }; })();
+    if (sg.y >= 1) add("Calendario nazionale indiano (era Saka)", "Solare", `${sg.d} ${SAKA_M[sg.m]} ${fmtN(sg.y)} Saka`,
+        `Adottato ufficialmente dall'India nel 1957, per unificare le decine di calendari regionali: l'anno comincia il 22 marzo (il 21 negli anni bisestili), subito dopo l'equinozio di primavera. Ha 12 mesi, con nomi sanscriti, di 30 giorni (31 per i mesi dal secondo al sesto e per il primo negli anni bisestili). L'era Saka parte dal 78 d.C. (ascesa del re Śalivāhana). Restano in uso, per le feste e la liturgia, calendari luni-solari tradizionali come il Vikram Samvat (dal 57 a.C.), con 56 o 57 anni di differenza dalla nostra era a seconda del mese.`,
+        `Vikram Samvat (anno indicativo): ${g.y + 56 > 0 ? (g.m >= 5 ? g.y + 57 : (g.m <= 2 ? g.y + 56 : (g.y + 56) + " o " + (g.y + 57) + " a seconda del giorno: il nuovo anno cade fra marzo e aprile")) + " (in Nepal, Bikram Sambat solare, l'anno cambia circa il 14 aprile)" : "—"}.`);
+    else add("Calendario nazionale indiano", "Solare", "—", "L'era Saka comincia nel 78 d.C.", "");
+    // 12) Ere dell'Asia orientale
+    const eras = [];
+    if (g.y + 543 > 0) eras.push(`Thailandia, era buddhista: ${g.y + 543} B.E. (anno solare dal 1° gennaio dal 1941; prima iniziava il 1° aprile)`);
+    if (g.y + 2333 > 0) eras.push(`Corea, era di Dangun (Dangi): ${g.y + 2333} (dalla fondazione leggendaria di Gojoseon, 2333 a.C.)`);
+    if (g.y >= 1912) eras.push(`Taiwan, era della Repubblica (Minguo): ${g.y - 1911}; Corea del Nord, era Juche: ${g.y - 1911}`);
+    add("Altre ere dell'Asia orientale", "Ere (solo il numero dell'anno)", eras.length ? eras.join(" • ") : "—",
+        `Non tutte le civiltà hanno un calendario diverso: molte usano la nostra struttura di mesi e giorni, ma contano gli anni da un evento che considerano fondante. In Thailandia si usa l'era buddhista, che parte dalla morte (<i>parinirvana</i>) di Buddha (543 a.C. secondo la tradizione theravada). In Corea, l'era di Dangi conta dal mitico re Dangun; in Cina e a Taiwan, l'era Minguo comincia con la fondazione della Repubblica di Cina il 1° gennaio 1912, e l'ideologia Juche della Corea del Nord, dal 1912 (anno di nascita di Kim Il-sung).`, "");
+    // 13) Maya e Aztechi
+    const my = maya(jdn);
+    if (my) { add("Calendario maya: Lungo Computo, Tzolk'in e Haab'", "Ciclico (contatori di giorni)", `${my.lc.join(".")} • ${my.tn} ${TZ[my.ti]} • ${my.hd} ${HAAB[my.hm]}`,
+        `I Maya contavano i giorni in tre modi che si intrecciano. Il <b>Lungo Computo</b> è un conteggio continuo di giorni da un'origine mitica (11 agosto 3114 a.C. gregoriano, secondo la correlazione GMT): si scrive in cinque posizioni, <i>b'ak'tun</i> (144.000 giorni, circa 394 anni), <i>k'atun</i> (7.200), <i>tun</i> (360), <i>winal</i> (20) e <i>k'in</i> (1). Il <b>Tzolk'in</b> è un calendario rituale di 260 giorni (un numero da 1 a 13 combinato con uno dei 20 nomi di giorno). L'<b>Haab'</b> è l'anno solare vago di 365 giorni (18 mesi di 20 giorni e 5 giorni finali, Wayeb'). La combinazione di Tzolk'in e Haab' (il «Giro del Calendario») si ripete ogni 18.980 giorni, cioè 52 anni. Il 21 dicembre 2012 fu la fine del 13° b'ak'tun (13.0.0.0.0), non la «fine del mondo», ma l'inizio di un nuovo ciclo.`,
+        `Giorni dall'origine: ${fmtN(my.days)}. La correlazione tra il Lungo Computo e il calendario europeo (GMT, 584.283) è accettata dalla maggior parte degli studiosi ma discussa: alcune proposte la spostano di 2-3 giorni.`);
+    } else add("Calendario maya", "Ciclico", "—", "Il Lungo Computo parte dall'11 agosto 3114 a.C. (gregoriano).", "");
+    const az = aztec(jdn);
+    add("Calendario rituale azteco (Tonalpohualli)", "Ciclico (260 giorni)", `${az.n} ${NAHUA[az.s]} (${NAHUA_IT[az.s]})`,
+        `Gli Aztechi usavano lo stesso schema di 260 giorni dei Maya (un numero da 1 a 13 e uno dei 20 «segni»: coccodrillo, vento, casa, lucertola, serpente, morte, cervo, coniglio, acqua, cane, scimmia, erba, canna, giaguaro, aquila, avvoltoio, movimento, coltello di selce, pioggia, fiore), con nomi in nahuatl. Era il calendario dei sacerdoti, per la divinazione e per i nomi dei neonati; l'anno solare di 365 giorni (Xiuhpohualli) aveva 18 mesi di 20 giorni più 5 giorni nefasti.`,
+        "Calcolato con la correlazione di Alfonso Caso: il 13 agosto 1521 (giuliano), giorno della caduta di Tenochtitlan, fu 1 Coatl (serpente). Esistono altre correlazioni regionali, con scarti di uno o due giorni.");
+    // 14) Francia rivoluzionaria
+    const rp = republican(jdn);
+    if (rp) add("Calendario repubblicano francese", "Solare (decimale)", rp.m === 13 ? `${REP_S[rp.d - 1]} (giorno complementare), anno ${roman(rp.y)}` : `${rp.d} ${REP_M[rp.m - 1]} anno ${roman(rp.y)} (${REP_D[(rp.d - 1) % 10]})`,
+        `Creato dalla Convenzione nazionale nel 1793 per cancellare i simboli religiosi e monarchici: l'anno I cominciò il 22 settembre 1792, giorno della proclamazione della Repubblica e dell'equinozio d'autunno. Aveva 12 mesi di 30 giorni, con nomi poetici legati alla natura (Vendemmiaio, Brumaio, Nevoso...), divisi in 3 «decadi» di 10 giorni (con un solo giorno di riposo ogni decade) e 5 giorni complementari (6 negli anni bisestili) dedicati alle feste repubblicane. Fu abolito da Napoleone il 1° gennaio 1806, dopo 12 anni.`,
+        "Sono mostrate le date effettive della Repubblica, con gli anni bisestili 3, 7 e 11, e l'anno XIV tronco al 31 dicembre 1805.");
+    else add("Calendario repubblicano francese", "Solare (decimale)", "—", "Fu in uso solo dal 22 settembre 1792 al 31 dicembre 1805.", "");
+    // 15) Olimpiadi, era bizantina, seleucidica
+    const oi = jl.y * 12 + jl.m >= (-775) * 12 + 7 ? (jl.m >= 7 ? jl.y + 775 : jl.y + 774) : -1;
+    const eraL = [];
+    if (oi >= 0 && jl.y <= 393) eraL.push(`Olimpiade n. ${Math.floor(oi / 4) + 1}, anno ${(oi % 4) + 1}`);
+    const AMz = jl.m >= 9 ? jl.y + 5509 : jl.y + 5508; if (jl.y > -5508) eraL.push(`Era bizantina (Anno Mundi): ${fmtN(AMz)}`);
+    const SEz = jl.m >= 10 ? jl.y + 312 : jl.y + 311; if (SEz > 0) eraL.push(`Era seleucide (Anno Graecorum): circa ${fmtN(SEz)}`);
+    add("Ere antiche del Mediterraneo e del Vicino Oriente", "Ere (solo il numero dell'anno)", eraL.length ? eraL.join(" • ") : "—",
+        `Prima di numerare gli anni dalla nascita di Cristo (idea del monaco Dionigi il Piccolo, 525 d.C., diffusa nei secoli successivi grazie a Beda il Venerabile), ogni civiltà contava da un proprio punto di partenza. I Greci contavano per <b>Olimpiadi</b>, periodi di 4 anni a partire dai primi giochi del 776 a.C. (all'inizio dell'estate), in uso fino al 393 d.C. L'<b>era bizantina</b> parte dalla creazione del mondo, fissata al 1° settembre del 5509 a.C. (giuliano): fu usata a Costantinopoli e in Russia fino al 1700, quando Pietro il Grande la sostituì con l'era cristiana. L'<b>era seleucide</b> conta dal 312 a.C., quando Seleuco I riconquistò Babilonia, ed è rimasta in uso nelle Chiese siriache. Non esisteva l'anno zero: dopo il 1 a.C. viene l'1 d.C.`,
+        "Le date di inizio dell'anno variano (Olimpiadi a luglio, era bizantina a settembre, seleucide a ottobre): qui si applicano le convenzioni più comuni, perciò il numero può differire di un'unità in altre convenzioni.");
+    // 16) Stili d'inizio d'anno
+    const nat = jl.m === 12 && jl.d >= 25 ? jl.y + 1 : jl.y, flo = (jl.m < 3 || (jl.m === 3 && jl.d < 25)) ? jl.y - 1 : jl.y, pis = (jl.m > 3 || (jl.m === 3 && jl.d >= 25)) ? jl.y + 1 : jl.y, ven = jl.m < 3 ? jl.y - 1 : jl.y;
+    add("Come l'avrebbe scritto un notaio: l'inizio dell'anno", "Stili d'anno (data giuliana)", `${jl.d} ${MESI[jl.m - 1]}: anno ${fy(jl.y)} (stile comune) • ${fy(nat)} (della Natività) • ${fy(flo)} (fiorentino) • ${fy(pis)} (pisano) • ${fy(ven)} (veneto)`,
+        `L'anno nuovo non cominciava ovunque il 1° gennaio. Nel Medioevo e fino al Settecento, nei documenti italiani il numero dell'anno cambiava in date diverse: il <b>25 dicembre</b> (stile della Natività, usato dalla Curia romana); il <b>25 marzo</b> dopo il 1° gennaio (stile dell'Incarnazione «fiorentino»: il 1° gennaio 1500 era ancora 1499); il 25 marzo prima del 1° gennaio (stile «pisano»: il 25 marzo 1499 era già 1500); il <b>1° marzo</b> (<i>more veneto</i>, a Venezia fino al 1797). In Inghilterra l'anno cominciava il 25 marzo (<i>Lady Day</i>) fino al 1752: per questo i documenti dell'epoca portano doppie date come «1° febbraio 1700/01». Quando leggi una data di un documento medievale, è bene verificare lo stile dell'anno usato.`,
+        "Calcolato sulla data del calendario giuliano. Gli stili sono validi fino alla loro abolizione (Toscana 1750, Venezia 1797, Inghilterra 1752, Francia 1564).");
+    // 17) Pasqua
+    let pas = "—", pnote = "";
+    if (g.y >= 1583) { const a = easterGreg(g.y), b = easterJul(g.y), bg = jdnToGreg(julToJDN(g.y, b.m, b.d)); pas = `Chiese cattolica e protestanti: ${a.d} ${MESI[a.m - 1]} ${g.y} • Chiese ortodosse: ${bg.d} ${MESI[bg.m - 1]} ${g.y}`; }
+    else if (jl.y >= 326) { const b = easterJul(jl.y), bg = jdnToGreg(julToJDN(jl.y, b.m, b.d)); pas = `Pasqua (computo giuliano, allora comune a tutti i cristiani): ${b.d} ${MESI[b.m - 1]} ${jl.y} (giuliano), cioè ${mon(bg)} (gregoriano proleptico)`; }
+    add("La Pasqua dell'anno", "Calcolo liturgico", pas,
+        `Le Chiese stabilirono nel Concilio di Nicea (325 d.C.) che la Pasqua cade la prima domenica dopo il primo plenilunio di primavera, calcolato dalla data dell'equinozio fissata al 21 marzo. Con il calendario giuliano l'equinozio reale si era anticipato di 10 giorni nel 1582: la riforma gregoriana fu voluta soprattutto per questo. Le Chiese ortodosse seguono ancora il calendario giuliano per il calcolo della Pasqua, così le due date coincidono solo in alcuni anni (come il 2025). Il complicato calcolo (<i>computus</i>) fu uno dei motivi per cui i monasteri, nel Medioevo, conservarono la cultura astronomica.`,
+        "Il calcolo vale per gli anni dopo il Concilio di Nicea (326 d.C. in poi).");
+    // 18) Chi usava quale calendario
+    const list = gregAdoption.map(([paese, a, nota]) => { const aj = gregToJDN(...a); return `<tr><td>${paese}</td><td>${a[2]}/${a[1]}/${a[0]}</td><td>${jdn >= aj ? "già gregoriano" : "ancora giuliano"}</td><td>${nota}</td></tr>`; }).join("");
+    C.push({ t: "Che calendario si usava, nei vari paesi, in quella data?", fam: "Storia della riforma", date: "", why: `La riforma gregoriana (1582) non fu adottata subito ovunque: i paesi cattolici seguirono il papa, quelli protestanti e ortodossi aspettarono anche secoli. Per questo, in certi periodi, due date diverse indicavano lo stesso giorno, a seconda del paese. Ecco il passaggio al gregoriano e lo stato alla tua data:`, note: "", table: `<table><thead><tr><th>Paese</th><th>Passaggio (gregoriano)</th><th>In quella data</th><th>Che cosa accadde</th></tr></thead><tbody>${list}</tbody></table><p class="small">Alcuni paesi cambiarono in più fasi o per regioni (Svizzera, Germania, Paesi Bassi, Impero asburgico). Dopo il 1923 l'ultimo grande paese cristiano a passare fu la Grecia.</p>` });
+    return C;
+}
+function convert() {
+    const day = parseInt(document.getElementById("day").value), month = parseInt(document.getElementById("month").value), yr = parseInt(document.getElementById("year").value);
+    const era = document.getElementById("era").value, mode = document.getElementById("mode").value, err = document.getElementById("error"), warn = document.getElementById("warn");
+    err.textContent = ""; warn.textContent = "";
+    if (!day || !month || !yr || yr < 1 || yr > 9999) { err.textContent = "Inserisci giorno, mese e anno (da 1 a 9999)."; return; }
+    const y = era === "a" ? 1 - yr : yr;
+    if (day < 1 || day > (mode === "g" ? daysInMonthGreg(y, month) : daysInMonthJul(y, month))) { err.textContent = "Questo giorno non esiste in quel mese (" + (mode === "g" ? "calendario gregoriano" : "calendario giuliano") + ")."; return; }
+    const jdn = mode === "g" ? gregToJDN(y, month, day) : julToJDN(y, month, day);
+    if (jdn < 0) { err.textContent = "Data troppo antica: il conteggio dei giorni parte dal 4713 a.C."; return; }
+    if (mode === "g" && y === 1582 && month === 10 && day > 4 && day < 15) warn.textContent = "Attenzione: nei calendari storici le date dal 5 al 14 ottobre 1582 non esistono (il giorno dopo il 4 ottobre fu il 15). Le mostro come date gregoriane proleptiche.";
+    if (mode === "j" && y === 1582 && month === 10 && day > 4 && day < 15) warn.textContent = "Nel 1582 nei paesi cattolici dopo il 4 ottobre giuliano si passò al 15 ottobre gregoriano; nei paesi non cattolici il calendario giuliano continuò.";
+    const cards = buildCards(jdn, { y, month, day });
+    const out = document.getElementById("cards"); out.innerHTML = "";
+    const famCol = { "Giorno": "#e3b341", "Solare": "#ffd166", "Lunare puro": "#8ecae6", "Lunisolare": "#b8f2c0", "Solare astronomico": "#ffb703", "Ciclico (contatori di giorni)": "#e0aaff", "Ciclico (260 giorni)": "#e0aaff", "Ere imperiali": "#ffadad", "Calcolo liturgico": "#cdb4db" };
+    cards.forEach(c => {
+        const el = document.createElement("div"); el.className = "card"; const col = famCol[c.fam] || "#9fb7d9";
+        el.style.borderTop = "4px solid " + col;
+        el.innerHTML = `<div class="card-h"><h3>${c.t}</h3><span class="fam" style="color:${col};border-color:${col}">${c.fam}</span></div>` + (c.date ? `<div class="date">${c.date}</div>` : "") + `<div class="why"><b>Perché è così:</b> ${c.why}</div>` + (c.table || "") + (c.note ? `<div class="note">${c.note}</div>` : "");
+        out.appendChild(el);
+    });
+    document.getElementById("results").style.display = "block";
+    document.getElementById("res-title").textContent = "Il " + (mode === "g" ? "" : "") + `${day} ${MESI[month - 1]} ${fy(y)} (${mode === "g" ? "calendario gregoriano" : "calendario giuliano"}) negli altri calendari`;
+    document.getElementById("results").scrollIntoView({ behavior: "smooth" });
+}
+function setExample(d, m, y, era, mode) { document.getElementById("day").value = d; document.getElementById("month").value = m; document.getElementById("year").value = y; document.getElementById("era").value = era; document.getElementById("mode").value = mode; convert(); }
+(function init() {
+    document.getElementById("month").innerHTML = MESI.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("");
+    document.getElementById("btn-conv").onclick = convert;
+    document.getElementById("btn-today").onclick = () => { const n = new Date(); setExample(n.getDate(), n.getMonth() + 1, n.getFullYear(), "d", "g"); };
+    document.addEventListener("keydown", e => { if (e.key === "Enter" && ["day", "year"].includes(document.activeElement.id)) convert(); });
+    const ex = [["Oggi", null], ["Idi di marzo (morte di Cesare)", [15, 3, 44, "a", "j"]], ["Caduta dell'Impero romano d'Occidente", [4, 9, 476, "d", "j"]], ["Riforma gregoriana", [15, 10, 1582, "d", "g"]], ["Scoperta dell'America", [12, 10, 1492, "d", "j"]], ["Presa della Bastiglia", [14, 7, 1789, "d", "g"]], ["Fine del 13° b'ak'tun maya", [21, 12, 2012, "d", "g"]], ["Sbarco sulla Luna", [20, 7, 1969, "d", "g"]]];
+    document.getElementById("examples").innerHTML = ""; ex.forEach(([t, a]) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = t; b.onclick = () => a ? setExample(...a) : document.getElementById("btn-today").click(); document.getElementById("examples").appendChild(b); });
+})();
+
+</script>
+</body>
+</html>
