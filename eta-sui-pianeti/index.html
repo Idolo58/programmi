@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Età sui Pianeti 🌌</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap');
+:root{--primary:#00bfff;--accent:#ff00ff}
+*{box-sizing:border-box}
+body{margin:0;padding:0;font-family:'Roboto',Arial,sans-serif;background:linear-gradient(135deg,#0a001f,#1a0033,#000033);color:#fff;min-height:100vh;overflow-x:hidden;position:relative}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,100,.12) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(100,200,255,.12) 0%,transparent 50%),radial-gradient(circle at 40% 80%,rgba(255,100,200,.08) 0%,transparent 50%);pointer-events:none;z-index:0}
+.container{max-width:1200px;margin:0 auto;padding:20px;position:relative;z-index:2}
+header{text-align:center;padding:36px 16px 14px}
+h1{font-family:'Orbitron',sans-serif;font-size:clamp(1.9rem,5vw,3.3rem);margin:0;background:linear-gradient(90deg,#00bfff,#ff00ff,#ffff00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{font-size:1.15rem;opacity:.9;margin-top:10px}
+.input-section{background:rgba(255,255,255,.08);backdrop-filter:blur(12px);border-radius:20px;padding:26px;margin:26px auto;max-width:520px;border:1px solid rgba(0,191,255,.3);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:12px}
+label{display:block;margin-bottom:6px;font-weight:500;color:#a0d8ff;font-size:.9rem}
+input,select{width:100%;padding:12px;border:2px solid #334455;background:rgba(10,5,40,.85);color:#fff;border-radius:10px;font-size:1.05rem;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 15px rgba(0,191,255,.5)}
+.btn{background:linear-gradient(45deg,#00bfff,#ff00ff);color:#fff;border:none;padding:14px 30px;font-size:1.1rem;border-radius:50px;cursor:pointer;width:100%;font-weight:bold;margin-top:16px;transition:all .3s;box-shadow:0 8px 25px rgba(0,191,255,.4);font-family:inherit}
+.btn:hover{transform:translateY(-2px) scale(1.02)}
+.btn-sm{background:rgba(0,191,255,.15);border:1px solid rgba(0,191,255,.5);color:#cfeaff;padding:8px 14px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:.85rem}
+.btn-sm:hover{background:rgba(0,191,255,.3)}
+.error{color:#ff7777;text-align:center;margin-top:12px}
+.results{display:none;margin-top:30px}
+.earth-age{background:linear-gradient(135deg,#1e90ff,#4169e1);padding:24px;border-radius:20px;text-align:center;margin-bottom:34px;box-shadow:0 15px 40px rgba(30,144,255,.4)}
+.earth-age .big{font-family:'Orbitron',sans-serif;font-size:clamp(1.4rem,3.5vw,2.2rem);margin:8px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:16px;text-align:left}
+.fact{background:rgba(0,0,0,.25);border-radius:12px;padding:10px 14px;font-size:.92rem}
+.fact b{display:block;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:#bfe0ff;margin-bottom:2px}
+h2.sec{text-align:center;margin:40px 0 20px;font-family:'Orbitron',sans-serif;font-size:1.5rem}
+.planet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
+.planet-card{background:rgba(20,10,60,.85);border-radius:18px;overflow:hidden;transition:all .3s;border:2px solid transparent;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.planet-card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 20px 40px rgba(255,0,255,.25)}
+.planet-header{padding:12px 18px;display:flex;align-items:center;gap:14px;font-size:1.3rem;font-weight:bold;background:rgba(0,0,0,.4)}
+.planet-icon{font-size:2.4rem}
+.planet-body{padding:16px 18px}
+.age-number{font-size:2.4rem;font-weight:bold;font-family:'Orbitron',sans-serif;margin:6px 0}
+.small{font-size:.85rem;opacity:.85;line-height:1.5}
+.next{margin-top:10px;padding:8px 10px;background:rgba(255,255,255,.07);border-radius:8px;font-size:.85rem}
+.fun{margin-top:10px;font-size:.84rem;color:#bfd8ff;font-style:italic;line-height:1.5}
+.panel{background:rgba(10,5,40,.75);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px 26px;margin:0 0 24px;line-height:1.7}
+.panel h2{font-family:'Orbitron',sans-serif;font-size:1.25rem;margin:0 0 10px;color:#9fdcff}
+.panel h3{color:#ffd966;font-size:1rem;margin:16px 0 4px}
+.panel p,.panel li{color:#d6d6f0;font-size:.97rem}
+.panel ul,.panel ol{padding-left:22px}
+.box{background:rgba(0,191,255,.08);border-left:4px solid var(--primary);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.82rem;display:block;overflow-x:auto}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+th{color:#ffd966;white-space:nowrap;position:sticky;top:0;background:#12082e}
+td.nm{min-width:210px}
+td.nm small{display:block;opacity:.7;font-style:italic;margin-top:2px;font-size:.75rem;white-space:normal}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px}
+.filters input,.filters select{width:auto;min-width:200px;padding:9px 12px;font-size:.9rem}
+#index-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 24px}
+#index-nav a{color:#9fdcff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 13px;font-size:.82rem;text-decoration:none}
+#index-nav a:hover{background:rgba(255,255,255,.1)}
+.sparkle{position:fixed;width:3px;height:3px;background:#fff;border-radius:50%;animation:twinkle 3s infinite;z-index:1;pointer-events:none}
+@keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+footer{text-align:center;padding:30px 16px;opacity:.75;font-size:.9rem}
+@media(max-width:560px){.row3{grid-template-columns:1fr 1fr}.row3>div:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <h1>🌍 ETÀ COSMICA 🌌</h1>
+ <p class="subtitle">Quanti anni hai sui pianeti del Sistema Solare e su quelli di altre stelle?</p>
+</header>
+
+<div class="input-section">
+ <h2 style="text-align:center;margin:0 0 18px;font-size:1.2rem">Inserisci la tua data di nascita</h2>
+ <div class="row3">
+  <div><label for="day">Giorno</label><input type="number" id="day" min="1" max="31" placeholder="GG"></div>
+  <div><label for="month">Mese</label><input type="number" id="month" min="1" max="12" placeholder="MM"></div>
+  <div><label for="year">Anno</label><input type="number" id="year" min="1900" placeholder="AAAA"></div>
+ </div>
+ <button class="btn" id="btn-calc">Calcola la mia Età Cosmica ✨</button>
+ <div id="error" class="error"></div>
+</div>
+
+<nav id="index-nav">
+ <a href="#g-kepler">Perché gli anni sono diversi</a><a href="#g-dati">Dati dei pianeti</a><a href="#g-strani">Giorni e anni strani</a><a href="#esopianeti">Pianeti extrasolari</a><a href="#crea">Crea il tuo pianeta</a><a href="#g-metodi">Come si scoprono</a><a href="#g-faq">Domande</a>
+</nav>
+
+<div id="results" class="results">
+ <div class="earth-age">
+  <h2 style="margin:0">🪐 Sulla Terra</h2>
+  <div class="big" id="earth-main"></div>
+  <div class="facts" id="earth-facts"></div>
+ </div>
+ <h2 class="sec">📍 Età sui pianeti del Sistema Solare</h2>
+ <div class="planet-grid" id="planet-grid"></div>
+ <h2 class="sec">🪨 E sui pianeti nani</h2>
+ <div class="planet-grid" id="dwarf-grid"></div>
+</div>
+
+<div class="panel" id="esopianeti" style="margin-top:36px">
+ <h2>🔭 Esopianeti: la tua età attorno ad altre stelle</h2>
+ <p>Dal 1992 sono stati confermati <strong>6.445 pianeti extrasolari</strong> (NASA Exoplanet Archive, 8 ottobre 2026), di cui circa 940 scoperti dal satellite TESS. Qui trovi 50 fra i più noti, con il periodo orbitale misurato: dopo aver inserito la data di nascita puoi vedere quanti «anni» hai su ciascuno. I valori sono arrotondati e vengono continuamente rivisti dalle nuove misure.</p>
+ <div class="filters">
+  <input type="search" id="ex-search" placeholder="Cerca (es. TRAPPIST, Proxima, Kepler)">
+  <select id="ex-sort">
+   <option value="p">Ordina per periodo orbitale (dal più breve)</option>
+   <option value="d">Ordina per distanza dalla Terra</option>
+   <option value="y">Ordina per anno di scoperta</option>
+   <option value="n">Ordina per nome</option>
+  </select>
+ </div>
+ <div id="ex-count" class="small"></div>
+ <table><thead><tr><th>Pianeta</th><th>Distanza (a.l.)</th><th>Periodo orbitale</th><th>Semiasse (UA)</th><th>Massa</th><th>Raggio</th><th>Scoperta</th><th>La tua età</th><th>Prossimo compleanno</th></tr></thead><tbody id="ex-body"></tbody></table>
+ <p class="small">M⊕ = massa della Terra, M♃ = massa di Giove; R⊕ e R♃ i raggi corrispondenti. Il segno ≥ indica una massa minima (metodo delle velocità radiali). Nelle scoperte di pulsar il periodo è misurato dalle variazioni dei loro impulsi.</p>
+</div>
+
+<div class="panel" id="crea">
+ <h2>🛠️ Crea il tuo pianeta</h2>
+ <p>L'anno di un pianeta dipende dalla distanza dalla stella e dalla massa della stella (terza legge di Keplero). Scegli la stella e la distanza e scopri l'anno e la tua età su quel pianeta.</p>
+ <div class="row3" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+  <div><label>Stella</label><select id="cs-star"></select></div>
+  <div><label>Massa della stella (M☉)</label><input type="number" id="cs-m" step="0.01" min="0.05" value="1"></div>
+  <div><label>Distanza dalla stella (UA)</label><input type="number" id="cs-a" step="0.01" min="0.005" value="1"></div>
+ </div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn-sm" id="cs-hz">Usa il centro della zona abitabile</button><button class="btn-sm" id="cs-go">Calcola</button></div>
+ <div id="cs-out" class="box" style="margin-top:14px"></div>
+</div>
+
+<div class="panel" id="g-kepler">
+ <h2>Perché ogni pianeta ha il suo anno</h2>
+ <p>L'<strong>anno</strong> di un pianeta è il tempo che impiega a fare un giro completo attorno alla sua stella. Johannes Keplero scoprì nel 1619 che il quadrato del periodo è proporzionale al cubo della distanza: nel Sistema Solare, con il periodo P in anni terrestri e la distanza a in unità astronomiche (1 UA è la distanza Terra-Sole), vale <strong>P² = a³</strong>.</p>
+ <div class="box">Per una stella di massa diversa dal Sole: <strong>P = √(a³ / M)</strong> anni, con M in masse solari. Giove (a = 5,2 UA): P = √(5,2³) = 11,9 anni ✓. Proxima b (a = 0,0485 UA, M = 0,12): P = 11,2 giorni ✓.</div>
+ <ul>
+ <li><strong>Più vicino alla stella, anno più breve</strong>: la gravità è più forte e il pianeta corre più veloce. Mercurio viaggia a 47 km/s, Nettuno a 5,4 km/s.</li>
+ <li><strong>Stella più piccola</strong>: attorno a una nana rossa la zona abitabile è vicinissima e gli anni durano pochi giorni.</li>
+ <li><strong>L'anno è un'età «sidera»</strong>: il programma calcola gli anni con i periodi siderali (rispetto alle stelle fisse), come fanno gli astronomi. Sulla Terra l'età è invece contata con il calendario.</li>
+ <li>I «mesi» e i «giorni» sugli altri pianeti sono una convenzione: 1 mese = 1/12 dell'anno locale.</li></ul>
+</div>
+
+<div class="panel" id="g-dati">
+ <h2>I pianeti del Sistema Solare in numeri</h2>
+ <table><thead><tr><th>Pianeta</th><th>Distanza (UA)</th><th>Anno (giorni terrestri)</th><th>Anno (anni terrestri)</th><th>Giorno solare</th><th>Velocità orbitale</th><th>Inclinazione asse</th></tr></thead><tbody>
+ <tr><td>Mercurio</td><td>0,387</td><td>87,97</td><td>0,241</td><td>175,9 giorni</td><td>47,4 km/s</td><td>0,03°</td></tr>
+ <tr><td>Venere</td><td>0,723</td><td>224,70</td><td>0,615</td><td>116,8 giorni (retrogrado)</td><td>35,0 km/s</td><td>177,4°</td></tr>
+ <tr><td>Terra</td><td>1,000</td><td>365,256</td><td>1,000</td><td>24 ore</td><td>29,8 km/s</td><td>23,4°</td></tr>
+ <tr><td>Marte</td><td>1,524</td><td>686,98</td><td>1,881</td><td>24 h 39 min</td><td>24,1 km/s</td><td>25,2°</td></tr>
+ <tr><td>Giove</td><td>5,203</td><td>4.332,6</td><td>11,86</td><td>9 h 56 min</td><td>13,1 km/s</td><td>3,1°</td></tr>
+ <tr><td>Saturno</td><td>9,537</td><td>10.759</td><td>29,46</td><td>10 h 33 min</td><td>9,7 km/s</td><td>26,7°</td></tr>
+ <tr><td>Urano</td><td>19,19</td><td>30.685</td><td>84,01</td><td>17 h 14 min (retrogrado)</td><td>6,8 km/s</td><td>97,8°</td></tr>
+ <tr><td>Nettuno</td><td>30,07</td><td>60.189</td><td>164,8</td><td>16 h 7 min</td><td>5,4 km/s</td><td>28,3°</td></tr>
+ </tbody></table>
+ <p class="small">Per i pianeti giganti, il «giorno» è la rotazione dell'interno (sistema III per Giove e Saturno): l'atmosfera ruota a velocità diverse a seconda della latitudine.</p>
+</div>
+
+<div class="panel" id="g-strani">
+ <h2>Giorni e anni molto strani</h2>
+ <ul>
+ <li><strong>Mercurio</strong>: ruota 3 volte su sé stesso ogni 2 anni. Un giorno solare (da un'alba all'altra) dura 176 giorni terrestri, cioè <strong>due anni mercuriani</strong>.</li>
+ <li><strong>Venere</strong>: ruota così lentamente (243 giorni) e al contrario che il suo giorno siderale è più lungo del suo anno (225 giorni). Il Sole vi sorge a ovest.</li>
+ <li><strong>Marte</strong>: un anno marziano dura 687 giorni terrestri, cioè circa 669 «sol» (giorni marziani).</li>
+ <li><strong>Giove</strong>: un anno gioviano dura quasi 12 anni terrestri, ma il giorno solo 10 ore: in un anno ci sono circa 10.500 giorni.</li>
+ <li><strong>Urano</strong>: l'asse è inclinato di 98°, quasi sdraiato; ogni polo ha 42 anni di luce seguiti da 42 anni di buio. Fu scoperto da Herschel nel 1781 e ha compiuto il primo giro nel 1865.</li>
+ <li><strong>Nettuno</strong>: scoperto nel 1846, ha completato il primo anno nel luglio del 2011.</li>
+ <li><strong>Plutone</strong>: scoperto nel 1930, compirà il suo primo anno nel 2178. Il suo anno dura 248 anni terrestri.</li>
+ <li><strong>Le Lune</strong>: la Luna impiega 27,3 giorni a girare attorno alla Terra rispetto alle stelle, ma 29,5 giorni per tornare alla stessa fase (mese sinodico).</li></ul>
+</div>
+
+<div class="panel" id="g-metodi">
+ <h2>Come si scoprono i pianeti extrasolari</h2>
+ <ul>
+ <li><strong>Transiti</strong> (circa tre quarti delle scoperte): il pianeta passa davanti alla stella e ne attenua la luce di una piccola frazione. Misura direttamente il <em>periodo</em> e il <em>raggio</em>. Missioni: CoRoT, Kepler (2009-2018), TESS (dal 2018).</li>
+ <li><strong>Velocità radiali</strong>: la stella oscilla per l'attrazione del pianeta e le sue righe spettrali si spostano. Misura il <em>periodo</em> e la <em>massa minima</em>. Fu il metodo di 51 Pegasi b (1995).</li>
+ <li><strong>Immagine diretta</strong>: si fotografa il pianeta bloccando la luce della stella. Funziona per pianeti giovani, caldi, giganti e lontani dalla stella (HR 8799, β Pictoris); dal 2022 anche con il telescopio Webb.</li>
+ <li><strong>Microlensing gravitazionale</strong>: il pianeta deforma la luce di una stella di sfondo. Trova pianeti lontani e freddi.</li>
+ <li><strong>Cronometria delle pulsar</strong>: variazioni degli impulsi (i primi pianeti, 1992).</li>
+ <li><strong>Astrometria</strong>: movimento sulla volta celeste, con la missione Gaia.</li></ul>
+ <div class="box"><strong>Quanto sono precisi i dati?</strong> Il periodo di un pianeta che transita è misurato con grandissima precisione (a volte entro pochi secondi). La massa e il raggio hanno invece incertezze maggiori, e la distanza dalla stella e la temperatura dipendono dalle proprietà della stella. Con il metodo delle velocità radiali si conosce solo la massa minima. Gli anni di un pianeta con periodo breve si contano senza difficoltà; per i pianeti con orbite lunghe, come HR 8799 b, la durata dell'anno è una stima.</div>
+ <p>Alcuni record: i periodi più brevi noti sono di circa 4-6 ore (per esempio K2-137 b, 4,3 ore, e TOI-6255 b, 5,7 ore): su quei mondi si fa un compleanno ogni giorno. All'estremo opposto, per pianeti molto lontani dalla loro stella l'anno può durare migliaia di anni.</p>
+</div>
+
+<div class="panel" id="g-faq">
+ <h2>Domande frequenti</h2>
+ <h3>Perché la mia età sulla Terra non coincide con i giorni diviso 365,256?</h3><p>Perché sulla Terra l'età si conta con il calendario (anni civili, bisestili compresi), non con la durata dell'orbita. Per questo il programma usa il calendario per la Terra e i periodi orbitali per gli altri pianeti.</p>
+ <h3>Che cos'è un anno siderale?</h3><p>È il tempo per tornare nella stessa posizione rispetto alle stelle fisse: 365,256 giorni. L'anno tropico (365,2422 giorni), su cui si basano le stagioni, è più breve di circa 20 minuti per la precessione degli equinozi.</p>
+ <h3>Posso avere meno di un anno su un pianeta?</h3><p>Sì, su tutti i pianeti con un anno più lungo della tua vita. Su Nettuno (anno di 165 anni terrestri) nessuna persona vivente ha ancora festeggiato il primo compleanno: Jeanne Calment, la persona più longeva di cui si abbia notizia certa (122 anni), aveva circa 0,74 anni nettuniani.</p>
+ <h3>Gli esopianeti hanno le stagioni?</h3><p>Sì, ma con durate molto diverse. Attorno a una nana rossa un anno dura pochi giorni, e molti pianeti sono in rotazione sincrona, cioè mostrano alla stella sempre lo stesso lato.</p>
+ <h3>Quanti esopianeti potrebbero essere abitabili?</h3><p>Nessuno è stato dichiarato abitato né abitabile con certezza. Alcuni sono nella «zona abitabile», dove l'acqua potrebbe essere liquida, ma questo dipende dall'atmosfera, che nella maggior parte dei casi è sconosciuta.</p>
+</div>
+</div>
+<footer>Realizzato con l'I.A. su progetto di dr. Idolo Tedesco (idolo1958 Instagram)</footer>
+
+<script>
+const EXO = [{"n": "PSR B1257+12 A (Draugr)", "s": "PSR B1257+12", "d": 2300, "p": 25.262, "a": 0.19, "m": "0,02 M⊕", "r": "—", "y": 1992, "me": "Cronometria della pulsar", "note": "Insieme a B e C, i primi esopianeti confermati. Massa circa due volte quella della Luna: il più leggero noto."}, {"n": "PSR B1257+12 B (Poltergeist)", "s": "PSR B1257+12", "d": 2300, "p": 66.54, "a": 0.36, "m": "4,3 M⊕", "r": "—", "y": 1992, "me": "Cronometria della pulsar", "note": "Orbita attorno a una stella di neutroni: un mondo nato dai resti di una supernova."}, {"n": "PSR B1257+12 C (Phobetor)", "s": "PSR B1257+12", "d": 2300, "p": 98.21, "a": 0.46, "m": "3,9 M⊕", "r": "—", "y": 1992, "me": "Cronometria della pulsar", "note": "Gli abitanti vedrebbero il cielo inondato di radiazione di alta energia."}, {"n": "51 Pegasi b (Dimidio)", "s": "51 Pegasi", "d": 50.9, "p": 4.2308, "a": 0.0527, "m": "≥ 0,47 M♃", "r": "—", "y": 1995, "me": "Velocità radiali", "note": "Il primo pianeta scoperto attorno a una stella di tipo solare. Nobel per la Fisica 2019 a Mayor e Queloz."}, {"n": "GJ 876 b", "s": "Gliese 876 (nana rossa)", "d": 15.2, "p": 61.12, "a": 0.2083, "m": "≥ 2,28 M♃", "r": "—", "y": 1998, "me": "Velocità radiali", "note": "Il primo pianeta trovato attorno a una nana rossa."}, {"n": "HD 209458 b (Osiris)", "s": "HD 209458", "d": 159, "p": 3.5247, "a": 0.0472, "m": "0,69 M♃", "r": "1,36 R♃", "y": 1999, "me": "Transito", "note": "Il primo pianeta visto in transito (1999) e il primo con un'atmosfera rilevata; perde gas come una cometa."}, {"n": "HD 80606 b", "s": "HD 80606", "d": 190, "p": 111.44, "a": 0.449, "m": "≥ 4,0 M♃", "r": "0,98 R♃", "y": 2001, "me": "Velocità radiali", "note": "Orbita molto ellittica (eccentricità 0,93): la temperatura sale rapidamente al passaggio vicino alla stella."}, {"n": "55 Cancri e (Janssen)", "s": "55 Cancri", "d": 41, "p": 0.7365, "a": 0.0154, "m": "8,0 M⊕", "r": "1,88 R⊕", "y": 2004, "me": "Velocità radiali", "note": "Un «anno» di 17,7 ore. Mondo di lava, con temperature di migliaia di gradi sul lato diurno."}, {"n": "GJ 436 b", "s": "Gliese 436 (nana rossa)", "d": 31.8, "p": 2.6439, "a": 0.0291, "m": "22 M⊕", "r": "4,2 R⊕", "y": 2004, "me": "Velocità radiali", "note": "Un «Nettuno caldo» con una lunga coda di idrogeno evaporato."}, {"n": "GJ 876 d", "s": "Gliese 876 (nana rossa)", "d": 15.2, "p": 1.938, "a": 0.0208, "m": "≥ 6,8 M⊕", "r": "—", "y": 2005, "me": "Velocità radiali", "note": "Una superterra caldissima, tra i primi pianeti piccoli attorno a una nana rossa."}, {"n": "HD 189733 b", "s": "HD 189733", "d": 64, "p": 2.2186, "a": 0.0313, "m": "1,14 M♃", "r": "1,14 R♃", "y": 2005, "me": "Transito", "note": "Appare azzurro come la Terra, ma per la foschia di silicati; i venti superano i 8.000 km/h."}, {"n": "WASP-12 b", "s": "WASP-12", "d": 1400, "p": 1.0914, "a": 0.0234, "m": "1,47 M♃", "r": "1,9 R♃", "y": 2008, "me": "Transito", "note": "Deformato a forma d'uovo dalla marea; la sua orbita si accorcia e fra pochi milioni di anni sarà distrutto."}, {"n": "β Pictoris b", "s": "β Pictoris", "d": 63, "p": 8000, "a": 9.9, "m": "circa 12 M♃", "r": "—", "y": 2008, "me": "Immagine diretta", "note": "Fotografato direttamente nel disco di detriti di una stella giovane (circa 20 milioni di anni); periodo di circa 22 anni."}, {"n": "HR 8799 b", "s": "HR 8799", "d": 133, "p": 168000, "a": 68, "m": "circa 6 M♃", "r": "—", "y": 2008, "me": "Immagine diretta", "note": "Uno dei quattro pianeti giganti fotografati attorno a questa stella; il periodo è di circa 460 anni."}, {"n": "GJ 1214 b", "s": "Gliese 1214 (nana rossa)", "d": 48, "p": 1.5804, "a": 0.0143, "m": "8,2 M⊕", "r": "2,7 R⊕", "y": 2009, "me": "Transito", "note": "Mini-Nettuno avvolto da una spessa foschia, studiato dal telescopio Webb."}, {"n": "Kepler-10 b", "s": "Kepler-10", "d": 608, "p": 0.8375, "a": 0.0172, "m": "3,3 M⊕", "r": "1,47 R⊕", "y": 2011, "me": "Transito", "note": "Il primo pianeta roccioso scoperto da Kepler."}, {"n": "Kepler-16 b (Tatooine)", "s": "Kepler-16 (stella doppia)", "d": 245, "p": 228.78, "a": 0.7048, "m": "0,33 M♃", "r": "0,75 R♃", "y": 2011, "me": "Transito", "note": "Primo pianeta confermato attorno a due stelle: due soli nel cielo, come Tatooine in «Star Wars»."}, {"n": "Kepler-22 b", "s": "Kepler-22", "d": 638, "p": 289.86, "a": 0.849, "m": "—", "r": "2,4 R⊕", "y": 2011, "me": "Transito", "note": "Il primo pianeta di Kepler trovato in zona abitabile di una stella simile al Sole."}, {"n": "GJ 667 C c", "s": "Gliese 667 C (nana rossa)", "d": 23.6, "p": 28.14, "a": 0.1251, "m": "≥ 3,8 M⊕", "r": "—", "y": 2011, "me": "Velocità radiali", "note": "In zona abitabile; nel cielo si vedrebbero altre due stelle."}, {"n": "Kepler-62 e", "s": "Kepler-62", "d": 1200, "p": 122.39, "a": 0.427, "m": "—", "r": "1,61 R⊕", "y": 2013, "me": "Transito", "note": "Superterra al bordo interno della zona abitabile."}, {"n": "Kepler-62 f", "s": "Kepler-62", "d": 1200, "p": 267.29, "a": 0.718, "m": "—", "r": "1,41 R⊕", "y": 2013, "me": "Transito", "note": "Superterra nella zona abitabile, forse oceanica."}, {"n": "Kepler-186 f", "s": "Kepler-186 (nana rossa)", "d": 582, "p": 129.94, "a": 0.432, "m": "—", "r": "1,17 R⊕", "y": 2014, "me": "Transito", "note": "Il primo pianeta di dimensioni terrestri trovato in zona abitabile."}, {"n": "Kepler-442 b", "s": "Kepler-442", "d": 1206, "p": 112.31, "a": 0.409, "m": "—", "r": "1,34 R⊕", "y": 2015, "me": "Transito", "note": "Superterra in zona abitabile di una nana arancione."}, {"n": "Kepler-452 b", "s": "Kepler-452", "d": 1402, "p": 384.84, "a": 1.046, "m": "—", "r": "1,6 R⊕", "y": 2015, "me": "Transito", "note": "La «cugina della Terra»: stella di tipo solare, anno di 385 giorni."}, {"n": "K2-18 b", "s": "K2-18 (nana rossa)", "d": 124, "p": 32.94, "a": 0.1429, "m": "8,6 M⊕", "r": "2,61 R⊕", "y": 2015, "me": "Transito", "note": "Webb ha rilevato metano e anidride carbonica (2023). Indizi di molecole organiche discussi e non confermati."}, {"n": "Proxima b", "s": "Proxima Centauri", "d": 4.24, "p": 11.186, "a": 0.0485, "m": "≥ 1,07 M⊕", "r": "—", "y": 2016, "me": "Velocità radiali", "note": "Il pianeta più vicino al Sistema Solare, nella zona abitabile di Proxima."}, {"n": "KELT-9 b", "s": "KELT-9", "d": 670, "p": 1.4811, "a": 0.0346, "m": "2,9 M♃", "r": "1,89 R♃", "y": 2016, "me": "Transito", "note": "Uno dei pianeti più caldi: circa 4.000 K, più di molte stelle."}, {"n": "TRAPPIST-1 b", "s": "TRAPPIST-1", "d": 40.7, "p": 1.5108, "a": 0.01154, "m": "1,37 M⊕", "r": "1,12 R⊕", "y": 2016, "me": "Transito", "note": "Webb indica che non ha un'atmosfera spessa."}, {"n": "TRAPPIST-1 c", "s": "TRAPPIST-1", "d": 40.7, "p": 2.4219, "a": 0.0158, "m": "1,31 M⊕", "r": "1,10 R⊕", "y": 2016, "me": "Transito", "note": "Anche qui nessuna atmosfera densa."}, {"n": "TRAPPIST-1 d", "s": "TRAPPIST-1", "d": 40.7, "p": 4.0492, "a": 0.02227, "m": "0,39 M⊕", "r": "0,79 R⊕", "y": 2017, "me": "Transito", "note": "Al bordo interno della zona abitabile."}, {"n": "TRAPPIST-1 e", "s": "TRAPPIST-1", "d": 40.7, "p": 6.101, "a": 0.02925, "m": "0,69 M⊕", "r": "0,92 R⊕", "y": 2017, "me": "Transito", "note": "Considerato il più promettente per l'acqua liquida; osservazioni di Webb in corso."}, {"n": "TRAPPIST-1 f", "s": "TRAPPIST-1", "d": 40.7, "p": 9.2075, "a": 0.03849, "m": "1,04 M⊕", "r": "1,05 R⊕", "y": 2017, "me": "Transito", "note": "Nella zona abitabile, forse ricco d'acqua."}, {"n": "TRAPPIST-1 g", "s": "TRAPPIST-1", "d": 40.7, "p": 12.3524, "a": 0.04683, "m": "1,32 M⊕", "r": "1,13 R⊕", "y": 2017, "me": "Transito", "note": "Il più grande dei sette."}, {"n": "TRAPPIST-1 h", "s": "TRAPPIST-1", "d": 40.7, "p": 18.7729, "a": 0.06189, "m": "0,33 M⊕", "r": "0,78 R⊕", "y": 2017, "me": "Transito", "note": "Il più esterno e il più piccolo, probabilmente gelido."}, {"n": "Kepler-90 i", "s": "Kepler-90", "d": 2500, "p": 14.449, "a": 0.1234, "m": "—", "r": "1,32 R⊕", "y": 2017, "me": "Transito", "note": "Scoperto nel 2017 con l'intelligenza artificiale di Google; l'ottavo pianeta della stella."}, {"n": "Kepler-90 h", "s": "Kepler-90", "d": 2500, "p": 331.6, "a": 1.01, "m": "—", "r": "1,01 R♃", "y": 2013, "me": "Transito", "note": "Sistema di otto pianeti, come il nostro; ma tutti dentro l'orbita della Terra, tranne questo."}, {"n": "Ross 128 b", "s": "Ross 128 (nana rossa)", "d": 11.0, "p": 9.866, "a": 0.0496, "m": "≥ 1,4 M⊕", "r": "—", "y": 2017, "me": "Velocità radiali", "note": "Orbita attorno a una nana rossa poco attiva, quindi meno tormentata dai brillamenti."}, {"n": "LHS 1140 b", "s": "LHS 1140 (nana rossa)", "d": 48.8, "p": 24.737, "a": 0.0936, "m": "5,6 M⊕", "r": "1,73 R⊕", "y": 2017, "me": "Transito", "note": "Superterra rocciosa in zona abitabile, tra i bersagli di Webb."}, {"n": "Luyten b (GJ 273 b)", "s": "Gliese 273 (nana rossa)", "d": 12.4, "p": 18.65, "a": 0.0911, "m": "≥ 2,9 M⊕", "r": "—", "y": 2017, "me": "Velocità radiali", "note": "Nella zona abitabile di una vicina nana rossa."}, {"n": "LHS 3844 b", "s": "LHS 3844 (nana rossa)", "d": 49, "p": 0.4629, "a": 0.00622, "m": "2,25 M⊕", "r": "1,3 R⊕", "y": 2018, "me": "Transito", "note": "Un anno di 11 ore; Spitzer indica che non ha atmosfera."}, {"n": "Teegarden b", "s": "Stella di Teegarden", "d": 12.5, "p": 4.91, "a": 0.0259, "m": "≥ 1,05 M⊕", "r": "—", "y": 2019, "me": "Velocità radiali", "note": "Tra i pianeti più simili alla Terra per massa e temperatura."}, {"n": "Teegarden c", "s": "Stella di Teegarden", "d": 12.5, "p": 11.409, "a": 0.0455, "m": "≥ 1,11 M⊕", "r": "—", "y": 2019, "me": "Velocità radiali", "note": "Più esterno e più freddo del fratello."}, {"n": "Kepler-1649 c", "s": "Kepler-1649 (nana rossa)", "d": 301, "p": 19.53, "a": 0.0649, "m": "—", "r": "1,06 R⊕", "y": 2020, "me": "Transito", "note": "Fra i pianeti più simili alla Terra per dimensioni e luce ricevuta (circa il 75%)."}, {"n": "TOI-700 d", "s": "TOI-700 (nana rossa)", "d": 101, "p": 37.42, "a": 0.163, "m": "—", "r": "1,14 R⊕", "y": 2020, "me": "Transito", "note": "Il primo pianeta di dimensioni terrestri in zona abitabile trovato da TESS."}, {"n": "TOI-700 e", "s": "TOI-700 (nana rossa)", "d": 101, "p": 27.81, "a": 0.134, "m": "—", "r": "0,95 R⊕", "y": 2023, "me": "Transito", "note": "Ancora più piccolo e vicino alla stella di d."}, {"n": "Proxima d", "s": "Proxima Centauri", "d": 4.24, "p": 5.123, "a": 0.0289, "m": "≥ 0,26 M⊕", "r": "—", "y": 2022, "me": "Velocità radiali", "note": "Meno di un terzo della massa della Terra."}, {"n": "Barnard b", "s": "Stella di Barnard", "d": 5.96, "p": 3.1539, "a": 0.0229, "m": "≥ 0,37 M⊕", "r": "—", "y": 2024, "me": "Velocità radiali", "note": "Orbita attorno alla seconda stella più vicina; troppo vicino alla stella per essere abitabile. Altri tre candidati sono in verifica."}, {"n": "WASP-76 b", "s": "WASP-76", "d": 640, "p": 1.8099, "a": 0.033, "m": "0,92 M♃", "r": "1,83 R♃", "y": 2013, "me": "Transito", "note": "Sul lato notturno il ferro si condensa e «piove» (misure ESPRESSO, 2020)."}, {"n": "WASP-121 b", "s": "WASP-121", "d": 850, "p": 1.2749, "a": 0.0254, "m": "1,18 M♃", "r": "1,75 R♃", "y": 2015, "me": "Transito", "note": "Lato diurno a circa 2.500 °C e forma a pallone da rugby."}, {"n": "ε Eridani b (Aegir)", "s": "ε Eridani", "d": 10.5, "p": 2690, "a": 3.48, "m": "0,66 M♃", "r": "—", "y": 2000, "me": "Velocità radiali", "note": "Giovane stella vicina, con due fasce di asteroidi e polveri."}];
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const GIORNI = ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const BODIES = [
+ { n:'Mercurio', P:87.969, solar:175.94, col:'#b0b0b0', ico:'☿', fun:'Un giorno solare dura 176 giorni terrestri: due anni mercuriani.' },
+ { n:'Venere', P:224.701, solar:116.75, col:'#e0c070', ico:'♀', fun:'Il giorno siderale (243 giorni) dura più dell\'anno: a Venere il Sole sorge a ovest.' },
+ { n:'Marte', P:686.980, solar:1.02749, col:'#ff5544', ico:'♂', fun:'Un anno marziano dura 687 giorni terrestri, circa 669 giorni marziani (sol).' },
+ { n:'Giove', P:4332.589, solar:0.41354, col:'#d2b48c', ico:'♃', fun:'Il giorno dura 9 ore e 56 minuti: l\'anno ha circa 10.500 giorni.' },
+ { n:'Saturno', P:10759.22, solar:0.4400, col:'#f4e4bc', ico:'♄', fun:'Un anno saturniano vale quasi 30 anni terrestri.' },
+ { n:'Urano', P:30685.4, solar:0.7183, col:'#a0e0ff', ico:'♅', fun:'Un anno uraniano dura 84 anni terrestri; le stagioni durano 21 anni.' },
+ { n:'Nettuno', P:60189, solar:0.6713, col:'#6a8cff', ico:'♆', fun:'Scoperto nel 1846, ha compiuto il primo anno nel 2011.' }
+];
+const DWARFS = [
+ { n:'Cerere', P:1681.63, solar:0.3781, col:'#c0c0c0', ico:'⚪', fun:'Pianeta nano della fascia degli asteroidi; scoperto da Piazzi nel 1801.' },
+ { n:'Plutone', P:90560, solar:6.387, col:'#d9c3a8', ico:'🧊', fun:'Anno di 248 anni terrestri; compirà il primo anno dalla scoperta nel 2178.' },
+ { n:'Haumea', P:103800, solar:0.1635, col:'#c9d6ff', ico:'🥚', fun:'Ruota in 3,9 ore: è schiacciato come un uovo.' },
+ { n:'Makemake', P:111800, solar:0.9511, col:'#e0b090', ico:'🔸', fun:'Un anno di circa 306 anni terrestri.' },
+ { n:'Eris', P:203830, solar:1.08, col:'#e8e8f0', ico:'🌑', fun:'Un anno di circa 558 anni terrestri.' }
+];
+const STARS = [ ['Sole',1,1], ['Alpha Centauri A',1.10,1.52], ['Sirio A',2.06,25.4], ['Tau Ceti',0.78,0.52], ['ε Eridani',0.82,0.34], ['Stella di Barnard',0.144,0.0035], ['Proxima Centauri',0.122,0.0017], ['TRAPPIST-1',0.0898,0.000553] ];
+const AGE_C = 365.256;
+let totalDays = null;
+const fmt = (x, d) => x.toLocaleString('it-IT', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+
+function addMonths(b, n) {
+    const t = new Date(b.getFullYear(), b.getMonth() + n, 1), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    return new Date(t.getFullYear(), t.getMonth(), Math.min(b.getDate(), dim));
+}
+function dayNum(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000; }
+function calAge(b, now) {
+    let months = (now.getFullYear() - b.getFullYear()) * 12 + now.getMonth() - b.getMonth();
+    let anchor = addMonths(b, months);
+    if (dayNum(anchor) > dayNum(now)) { months--; anchor = addMonths(b, months); }
+    return { y: Math.floor(months / 12), m: months % 12, d: Math.round(dayNum(now) - dayNum(anchor)) };
+}
+function fmtDate(dt) { return GIORNI[dt.getDay()] + ' ' + dt.getDate() + ' ' + MESI[dt.getMonth()] + ' ' + dt.getFullYear(); }
+function fmtWait(days) {
+    if (days < 1) return fmt(days * 24, 1) + ' ore';
+    if (days < 100) return fmt(days, 1) + ' giorni';
+    if (days < 730) return fmt(Math.round(days)) + ' giorni';
+    return fmt(days / AGE_C, 1) + ' anni';
+}
+function fmtAge(y) { return y >= 1000 ? fmt(y, 0) : (y >= 100 ? fmt(y, 1) : fmt(y, 2)); }
+function fmtP(p) {
+    let s = p < 1 ? fmt(p, 4) + ' giorni (' + fmt(p * 24, 1) + ' ore)' : fmt(p, p < 100 ? 3 : 1) + ' giorni';
+    if (p >= 1000) s += ' (' + fmt(p / AGE_C, 1) + ' anni)';
+    return s;
+}
+function card(b, td, now) {
+    const yrs = td / b.P, Y = Math.floor(yrs), rem = (yrs - Y) * 12, M = Math.floor(rem), D = Math.floor((rem - M) * b.P / 12);
+    const nextDays = (Y + 1) * b.P - td, nextDate = new Date(now.getTime() + nextDays * 86400000);
+    const sol = td / b.solar;
+    const el = document.createElement('div'); el.className = 'planet-card'; el.style.borderTop = '6px solid ' + b.col;
+    el.innerHTML = '<div class="planet-header" style="color:' + b.col + '"><span class="planet-icon">' + b.ico + '</span><span>' + b.n + '</span></div>' +
+        '<div class="planet-body"><div class="age-number" style="color:' + b.col + '">' + fmt(Y) + '</div>' +
+        '<div style="font-size:1.05rem">anni, ' + M + ' mesi, ' + D + ' giorni</div>' +
+        '<div class="small">Età esatta: ' + fmt(yrs, 3) + ' anni di ' + b.n + '<br>1 anno = ' + fmt(b.P, b.P < 1000 ? 2 : 0) + ' giorni terrestri (' + fmt(b.P / AGE_C, 2) + ' anni)<br>Giorni vissuti qui: ' + fmt(Math.floor(sol)) + '</div>' +
+        '<div class="next">' + (Y === 0 ? 'Il tuo <strong>primo compleanno</strong> su ' + b.n + ': ' : 'Prossimo compleanno su ' + b.n + ': ') + '<strong>' + fmtDate(nextDate) + '</strong> (fra ' + fmtWait(nextDays) + ')</div>' +
+        '<div class="fun">' + b.fun + '</div></div>';
+    return el;
+}
+function calculateAges() {
+    const day = parseInt(document.getElementById('day').value), month = parseInt(document.getElementById('month').value), year = parseInt(document.getElementById('year').value);
+    const err = document.getElementById('error'); err.textContent = '';
+    const now = new Date(), maxY = now.getFullYear();
+    if (!day || !month || !year || year < 1900 || year > maxY) { err.textContent = 'Inserisci una data valida (anno da 1900 a ' + maxY + ').'; return; }
+    const b = new Date(year, month - 1, day);
+    if (b.getFullYear() !== year || b.getMonth() !== month - 1 || b.getDate() !== day) { err.textContent = 'Questa data non esiste nel calendario.'; return; }
+    if (b > now) { err.textContent = 'La data di nascita non può essere nel futuro!'; return; }
+    totalDays = (now.getTime() - b.getTime()) / 86400000;
+    const a = calAge(b, now);
+    document.getElementById('earth-main').innerHTML = '<strong>' + a.y + ' anni</strong>, ' + a.m + ' mesi, ' + a.d + ' giorni';
+    let nb = new Date(now.getFullYear(), month - 1, day); if (nb <= now) nb = new Date(now.getFullYear() + 1, month - 1, day);
+    const kmSun = totalDays * 86400 * 29.78;
+    const facts = [
+        ['Giorni vissuti', fmt(Math.floor(totalDays)) + ' (circa ' + fmt(Math.floor(totalDays * 24)) + ' ore)'],
+        ['Sei nato di', GIORNI[b.getDay()]],
+        ['Prossimo compleanno', fmtDate(nb)],
+        ['Strada percorsa attorno al Sole', 'circa ' + fmt(kmSun / 1e9, 1) + ' miliardi di km, a 29,8 km/s'],
+        ['Mesi lunari (29,53 giorni)', fmt(totalDays / 29.530589, 1)],
+        ['Giri attorno al centro della Galassia', 'circa ' + fmt(a.y / 2.3e8, 10) + ' (un «anno galattico» dura 225-250 milioni di anni)']
+    ];
+    document.getElementById('earth-facts').innerHTML = facts.map(f => '<div class="fact"><b>' + f[0] + '</b>' + f[1] + '</div>').join('');
+    const g = document.getElementById('planet-grid'); g.innerHTML = ''; BODIES.forEach(p => g.appendChild(card(p, totalDays, now)));
+    const dg = document.getElementById('dwarf-grid'); dg.innerHTML = ''; DWARFS.forEach(p => dg.appendChild(card(p, totalDays, now)));
+    document.getElementById('results').style.display = 'block';
+    renderExo(); updateCreate();
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderExo() {
+    const q = document.getElementById('ex-search').value.trim().toLowerCase(), s = document.getElementById('ex-sort').value, now = new Date();
+    let rows = EXO.filter(e => (e.n + ' ' + e.s).toLowerCase().indexOf(q) >= 0);
+    rows.sort((x, y) => s === 'n' ? x.n.localeCompare(y.n, 'it') : x[s] - y[s]);
+    document.getElementById('ex-count').textContent = rows.length + ' pianeti mostrati su ' + EXO.length + ' in elenco (6.445 confermati in totale al 8 ottobre 2026).';
+    document.getElementById('ex-body').innerHTML = rows.map(e => {
+        let age = '<span class="small">inserisci la data</span>', nxt = '—';
+        if (totalDays !== null) {
+            const y = totalDays / e.p, nd = (Math.floor(y) + 1) * e.p - totalDays;
+            age = '<strong>' + fmtAge(y) + '</strong> anni'; nxt = 'fra ' + fmtWait(nd);
+        }
+        return '<tr><td class="nm"><strong>' + e.n + '</strong><small>' + e.s + ' - ' + e.me + '. ' + e.note + '</small></td><td>' + fmt(e.d, e.d < 100 ? 1 : 0) + '</td><td>' + fmtP(e.p) + '</td><td>' + String(e.a).replace('.', ',') + '</td><td>' + e.m + '</td><td>' + e.r + '</td><td>' + e.y + '</td><td>' + age + '</td><td>' + nxt + '</td></tr>';
+    }).join('');
+}
+
+function updateCreate() {
+    const M = parseFloat(document.getElementById('cs-m').value), a = parseFloat(document.getElementById('cs-a').value), out = document.getElementById('cs-out');
+    if (!(M > 0) || !(a > 0)) { out.textContent = 'Inserisci valori positivi.'; return; }
+    const Py = Math.sqrt(a * a * a / M), Pd = Py * AGE_C, v = 29.78 * Math.sqrt(M / a);
+    let t = 'Anno del tuo pianeta: <strong>' + fmtP(Pd) + '</strong>' + (Py >= 1 ? '' : ' = ' + fmt(Py, 4) + ' anni terrestri') + '. Velocità orbitale: ' + fmt(v, 1) + ' km/s.';
+    if (totalDays !== null) t += '<br>La tua età su questo pianeta: <strong>' + fmtAge(totalDays / Pd) + ' anni</strong>.';
+    else t += '<br><span class="small">Inserisci la data di nascita in alto per vedere la tua età.</span>';
+    out.innerHTML = t;
+}
+(function init() {
+    document.getElementById('year').max = new Date().getFullYear();
+    document.getElementById('btn-calc').onclick = calculateAges;
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && ['day', 'month', 'year'].indexOf(document.activeElement.id) >= 0) calculateAges(); });
+    document.getElementById('ex-search').oninput = renderExo; document.getElementById('ex-sort').onchange = renderExo;
+    const sel = document.getElementById('cs-star');
+    sel.innerHTML = STARS.map((s, i) => '<option value="' + i + '">' + s[0] + ' (' + fmt(s[1], 3) + ' M☉)</option>').join('') + '<option value="-1">Altra (valore a mano)</option>';
+    sel.onchange = () => { const i = parseInt(sel.value); if (i >= 0) document.getElementById('cs-m').value = STARS[i][1]; updateCreate(); };
+    document.getElementById('cs-hz').onclick = () => { const i = parseInt(sel.value); if (i >= 0) { document.getElementById('cs-m').value = STARS[i][1]; document.getElementById('cs-a').value = Math.sqrt(STARS[i][2]).toFixed(4); } updateCreate(); };
+    document.getElementById('cs-go').onclick = updateCreate;
+    ['cs-m', 'cs-a'].forEach(id => document.getElementById(id).oninput = updateCreate);
+    renderExo(); updateCreate();
+    for (let i = 0; i < 70; i++) { const s = document.createElement('div'); s.className = 'sparkle'; s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%'; s.style.animationDelay = Math.random() * 3 + 's'; document.body.appendChild(s); }
+})();
+</script>
+</body>
+</html>
