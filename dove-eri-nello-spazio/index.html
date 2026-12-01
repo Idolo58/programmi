@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dove eri nello Spazio? — Il tuo Viaggio Cosmico</title>
+<style>
+:root{--bg:#05050a;--card:rgba(15,15,34,.82);--blue:#00d2ff;--gold:#ffaa00;--txt:#f0f0f8;--mut:#a0a0c8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:var(--bg) radial-gradient(white,rgba(255,255,255,.1) 1px,transparent 40px);background-size:350px 350px;color:var(--txt);min-height:100vh;padding:10px 12px 30px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto}
+header{text-align:center;padding:24px 10px 12px}
+h1{font-size:clamp(1.7rem,4.5vw,2.6rem);color:var(--blue);text-transform:uppercase;margin-bottom:10px}
+header p{color:var(--mut);max-width:780px;margin:0 auto}
+.input-box{background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px;max-width:700px;margin:18px auto}
+.row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}
+label{display:block;font-size:.85rem;margin-bottom:6px;color:#cfe8ff}
+input{width:100%;background:#000;border:2px solid var(--blue);border-radius:8px;color:#fff;padding:10px;font-size:1.05rem;text-align:center}
+.hint{font-size:.8rem;color:var(--mut);margin-top:10px}
+.err{color:#ff8a8a;margin-top:10px;text-align:center}
+#out{display:none}
+.live{text-align:center;margin:16px 0;color:var(--gold);font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;border-left:4px solid var(--blue)}
+.card h3{font-size:.95rem;text-transform:uppercase;color:var(--mut);margin-bottom:4px;letter-spacing:.5px}
+.big{font-size:1.45rem;font-weight:bold;color:#fff;word-break:break-word}
+.sub{font-size:.9rem;color:#cfd2ff;margin:6px 0 8px}
+.eq{font-size:.88rem;color:var(--gold);margin-bottom:8px}
+.bar{height:6px;background:#1b1b33;border-radius:4px;margin:6px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#00d2ff,#7928ca)}
+.why{font-size:.84rem;color:#b9b9d8;background:rgba(0,0,0,.35);border-radius:6px;padding:9px 11px}
+.why b{color:var(--gold)}
+.panel{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:22px 26px;margin:24px 0}
+.panel h2{color:var(--blue);font-size:1.3rem;margin-bottom:10px}
+.panel h3{color:#ffb4d1;font-size:1rem;margin:14px 0 4px}
+.panel p,.panel li{font-size:.95rem;color:#d4d4ee}
+.panel ul,.panel ol{padding-left:22px}
+.box{background:rgba(0,210,255,.08);border-left:4px solid var(--blue);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.82rem;display:block;overflow-x:auto;margin-top:8px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+th{color:var(--gold);white-space:nowrap}
+#nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 0}
+#nav a{color:#cfe8ff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 13px;font-size:.82rem;text-decoration:none}
+svg text{font-family:Arial,Helvetica,sans-serif}
+footer{text-align:center;color:var(--mut);font-size:.82rem;padding:20px}
+a.inline{color:var(--blue)}
+@media(max-width:620px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>Dove eri nello Spazio?</h1>
+ <p>Inserisci la tua data di nascita: scopri quanta strada hai percorso nell'Universo dal tuo primo giorno di vita. Non stai mai fermo: giri su te stesso, attorno al Sole, attorno alla Via Lattea, e la tua Galassia stessa è in corsa verso un punto del cielo. Vedi anche <a class="inline" href="../eta-sui-pianeti/">Età Cosmica sui Pianeti</a>.</p>
+</header>
+
+<div class="input-box">
+ <div class="row">
+  <div><label for="birthdate">Data di nascita</label><input type="date" id="birthdate"></div>
+  <div><label for="birthtime">Ora (facoltativa)</label><input type="time" id="birthtime" value="12:00"></div>
+  <div><label for="lat">Latitudine in cui vivi (°N)</label><input type="number" id="lat" value="41.07" min="-90" max="90" step="0.01"></div>
+ </div>
+ <div class="hint">La latitudine serve per la velocità di rotazione: all'equatore la Terra ti porta a 1.674 km/h, ai poli sei quasi fermo. Il valore preimpostato è quello di San Giorgio del Sannio.</div>
+ <div class="err" id="err"></div>
+</div>
+
+<div id="out">
+ <div class="live" id="live"></div>
+ <div class="grid" id="layers"></div>
+ <div class="grid" style="margin-top:18px" id="extra"></div>
+</div>
+
+<nav id="nav"><a href="#g-relativo">Rispetto a che cosa?</a><a href="#g-accel">Perché non lo sentiamo</a><a href="#g-galassia">Nella Via Lattea</a><a href="#g-gruppo">Più in là</a><a href="#g-misura">Come si misura</a><a href="#g-exp">L'espansione</a><a href="#g-faq">Domande</a></nav>
+
+<div class="panel" id="g-relativo"><h2>Tutto si muove: ma rispetto a che cosa?</h2>
+<p>Quando dici «sono fermo», intendi fermo rispetto al pavimento. Ma il pavimento ruota con la Terra, la Terra orbita attorno al Sole, il Sole orbita attorno al centro della Via Lattea, e la Via Lattea si muove rispetto alle altre galassie. Non esiste un punto di riferimento assoluto: la velocità si misura sempre <b>rispetto a qualcosa</b>. Gli «strati» qui sopra sono tutti veri, ma ognuno rispetto a un riferimento diverso.</p>
+<div class="box"><b>Le velocità non si sommano semplicemente</b>: le direzioni sono diverse (a volte vanno nello stesso senso, a volte in sensi opposti). Per esempio, 370 km/s rispetto al fondo cosmico <i>non</i> è la somma dei 230 km/s della Galassia, dei 30 km/s dell'orbita terrestre e dei 0,47 km/s della rotazione.</div>
+<p>Galileo lo spiegò nel 1632 con l'esempio della nave: chiuso sotto coperta in una nave che avanza regolarmente, nessun esperimento ti dice se la nave è in moto o ferma. Per questo non ci accorgiamo di viaggiare a centinaia di km/s: <b>si avvertono solo le accelerazioni</b>, non le velocità costanti.</p></div>
+
+<div class="panel" id="g-accel"><h2>Perché non sentiamo nulla: le accelerazioni</h2>
+<table><thead><tr><th>Moto</th><th>Velocità</th><th>Accelerazione (verso il centro del moto)</th><th>In confronto alla gravità terrestre (9,81 m/s²)</th></tr></thead><tbody>
+<tr><td>Rotazione terrestre (all'equatore)</td><td>0,465 km/s</td><td>0,034 m/s²</td><td>0,34% (per questo all'equatore si pesa 0,3% in meno)</td></tr>
+<tr><td>Orbita attorno al Sole</td><td>29,8 km/s</td><td>0,0059 m/s²</td><td>0,06%</td></tr>
+<tr><td>Orbita attorno alla Galassia</td><td>230 km/s</td><td>circa 2 × 10⁻¹⁰ m/s²</td><td>2 × 10⁻¹¹ (un cento miliardesimo)</td></tr></tbody></table>
+<p>Sono accelerazioni piccolissime rispetto a quella della gravità: la differenza tra la tua traiettoria e una retta è impercettibile in una vita. Per questo il tuo corpo, e un pendolo, non rivelano il moto. La rotazione terrestre la si osserva solo con esperimenti raffinati, come il pendolo di Foucault (1851): il piano di oscillazione ruota lentamente, di 360° in 23,9 ore ai poli e in circa 36 ore a San Giorgio del Sannio (23,9 ore ÷ seno della latitudine 41°).</p></div>
+
+<div class="panel" id="g-galassia"><h2>Il Sistema Solare nella Via Lattea</h2>
+<ul>
+<li><b>Dove siamo</b>: a circa 26.000-27.000 anni luce dal centro (8,18 kiloparsec, misurati nel 2019 seguendo l'orbita della stella S2 attorno al buco nero centrale Sagittarius A*), in un braccio secondario detto <b>Braccio di Orione</b> (o «Sperone Locale»), fra i bracci del Sagittario e di Perseo.</li>
+<li><b>La velocità</b>: circa 230 km/s (le misure danno fra 220 e 240) lungo un'orbita quasi circolare. Il giro completo dura circa <b>230 milioni di anni</b>: l'ultima volta che il Sole si trovava dove è ora, sulla Terra comparivano i primi dinosauri (Triassico). Dalla sua nascita il Sole ha compiuto circa 20 giri.</li>
+<li><b>La direzione</b>: la Galassia ruota verso la costellazione del <b>Cigno</b>; il moto rispetto alle stelle vicine, ben più lento (circa 18 km/s), è diretto verso l'<b>apice solare</b>, nella costellazione di <b>Ercole</b>, vicino a Vega.</li>
+<li><b>Su e giù</b>: l'orbita è ondulata: il Sole oscilla attraverso il piano galattico con un periodo di circa 60-70 milioni di anni. Oggi è circa 20 parsec (65 anni luce) sopra il piano e sale a circa 7 km/s.</li>
+<li><b>Il disco</b>: la Via Lattea ha un diametro di circa 100.000 anni luce e contiene 100-400 miliardi di stelle. Si muove, ruota e deforma il proprio disco: le stelle all'esterno sembrano ruotare più in fretta del previsto, il che è uno dei principali indizi della <b>materia oscura</b>.</li></ul></div>
+
+<div class="panel" id="g-gruppo"><h2>Più in là: il Gruppo Locale e il fondo cosmico</h2>
+<ul>
+<li><b>Verso Andromeda</b>: la Via Lattea e la galassia di Andromeda (M31, a 2,5 milioni di anni luce) si avvicinano a circa 110 km/s. Per anni si è prevista la collisione fra 4-5 miliardi di anni; uno studio del 2025 (Nature Astronomy) ha concluso che l'urto avrebbe solo il 50% di probabilità di avvenire entro i prossimi 10 miliardi di anni.</li>
+<li><b>Il fondo cosmico di microonde (CMB)</b>: la radiazione fossile del Big Bang. Appare un po' più calda nella direzione in cui ci muoviamo (effetto Doppler): la differenza (il «dipolo») è di 3,36 millikelvin su 2,725 K. Dal dipolo si ricava che il Sole si muove a <b>369,8 km/s</b> rispetto al CMB, verso la costellazione del Cratere; il Gruppo Locale va a circa 620 km/s, verso la direzione dell'Idra e del Centauro.</li>
+<li><b>Verso dove?</b> Questo moto è dovuto alla gravità di enormi concentrazioni di materia: il cosiddetto <b>Grande Attrattore</b> (a 150-250 milioni di anni luce) e l'ammasso di Shapley (a circa 650 milioni di anni luce). Nel 2014 gli astronomi hanno definito il <b>superammasso Laniakea</b> («cielo immenso» in hawaiano), di circa 520 milioni di anni luce e 100.000 galassie, in cui la Via Lattea si muove.</li></ul></div>
+
+<div class="panel" id="g-misura"><h2>Come si misurano tutte queste velocità</h2>
+<ul>
+<li><b>La rotazione terrestre</b>: dal tempo che una stella impiega a tornare al meridiano (giorno siderale: 23 h 56 min 4,09 s) e dal raggio terrestre.</li>
+<li><b>L'orbita terrestre</b>: dalla distanza Terra-Sole (1 UA = 149.597.870,7 km, misurata con i radar sui pianeti e con le sonde) e dall'anno siderale (365,256363 giorni).</li>
+<li><b>La velocità attorno alla Galassia</b>: osservando i maser (sorgenti radio compatte) nelle regioni di formazione stellare con la parallasse radio (VLBI), con un'accuratezza di circa il 5%; e con i moti propri e le velocità radiali delle stelle (missione Gaia).</li>
+<li><b>La distanza dal centro</b>: dall'orbita della stella S2, osservata da oltre 25 anni con i telescopi VLT (premio Nobel per la Fisica 2020 a Genzel e Ghez).</li>
+<li><b>Il moto rispetto al CMB</b>: dal «dipolo» misurato dai satelliti COBE, WMAP e Planck.</li></ul></div>
+
+<div class="panel" id="g-exp"><h2>E l'espansione dell'Universo?</h2>
+<p>Lo spazio fra le galassie lontane si dilata: più una galassia è lontana, più in fretta si allontana (legge di Hubble: circa 70 km/s per ogni milione di parsec, cioè per ogni 3,26 milioni di anni luce; i valori misurati oscillano tra 67 e 73 e questa discrepanza, la «tensione di Hubble», è uno dei grandi problemi della cosmologia). Ma l'espansione <b>non agisce</b> sui sistemi tenuti insieme dalla gravità: il Sistema Solare, la Galassia e il Gruppo Locale non si dilatano.</p>
+<p>Il <b>raggio dell'Universo osservabile</b> (la regione da cui la luce ha avuto il tempo di arrivare) è circa 46,5 miliardi di anni luce, più dei 13,8 miliardi di anni dell'Universo perché lo spazio si è dilatato mentre la luce viaggiava. Cresce di <i>c</i> + <i>H</i>·<i>R</i>, cioè di circa 4,2 volte la velocità della luce: in un anno il confine si allontana di circa 4 anni luce. Non viola la relatività, perché non trasporta informazione né materia: è lo spazio che si dilata. È un valore che dipende dal modello cosmologico.</p></div>
+
+<div class="panel" id="g-faq"><h2>Domande frequenti</h2>
+<h3>Perché non ci accorgiamo di muoverci a 30 km/s?</h3><p>Perché la velocità costante non si sente, e perché tutto attorno a noi (l'aria, l'acqua, gli edifici, la Luna) si muove con noi. Si avverte solo il cambiamento della velocità, cioè l'accelerazione.</p>
+<h3>Esiste un punto fermo nell'Universo?</h3><p>No. Il fondo cosmico di microonde dà un riferimento comodo (il sistema in cui è uguale in tutte le direzioni) ma non è «il» sistema di riferimento privilegiato: la relatività non ne ammette.</p>
+<h3>Allora siamo «a 370 km/s verso il Cratere»?</h3><p>Solo rispetto al CMB. Rispetto alla Galassia di Andromeda l'avvicinamento è di circa 110 km/s; rispetto al Sole, la Terra va a 30 km/s.</p>
+<h3>La Luna ci segue nel viaggio?</h3><p>Sì: la Terra e la Luna orbitano attorno al loro centro di massa (a circa 4.700 km dal centro della Terra) e insieme attorno al Sole: il Sole attira la Luna con una forza più che doppia di quella della Terra, ma tutto il sistema Terra-Luna cade verso il Sole nello stesso modo: la Luna non rimane mai «indietro».</p>
+<h3>Quanto tempo ci mette la luce a percorrere quello che ho percorso?</h3><p>Guarda le schede: per ogni tratto è indicato il tempo che la luce impiegherebbe a percorrerlo. Il Sistema Solare, in una vita intera, percorre meno di un decimo di anno luce.</p></div>
+</div>
+<footer>Realizzato con l'I.A. su progetto di dr. Idolo Tedesco (idolo1958 Instagram)</footer>
+
+<script>
+const C = 299792.458, AU = 149597870.7, LY = 9.4607304725808e12;
+const SID_YEAR = 365.256363 * 86400, SID_DAY = 86164.0905, R_EQ = 6378.137, R0_GAL = 8.178 * 3.0856775814914e16;
+const ecc = 0.0167086, a_orb = AU, b_orb = a_orb * Math.sqrt(1 - ecc * ecc);
+const PERIM = Math.PI * (3 * (a_orb + b_orb) - Math.sqrt((3 * a_orb + b_orb) * (a_orb + 3 * b_orb)));
+const V_ORB = PERIM / SID_YEAR, V_EQ = 2 * Math.PI * R_EQ / SID_DAY;
+const H0 = 67.4 / 3.0856775814914e19, R_UNI = 46.5e9 * LY, V_UNI = C + H0 * R_UNI;
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const fmt = (n, d) => n.toLocaleString("it-IT", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+function fmtKm(km) { return km >= 1e6 ? fmt(Math.round(km)) + " km" : fmt(km, 0) + " km"; }
+function fmtDist(km) {
+    if (km >= 0.1 * LY) return fmt(km / LY, km / LY < 10 ? 3 : 2) + " anni luce";
+    if (km >= 0.05 * AU) return fmt(km / AU, km / AU < 10 ? 2 : 0) + " UA";
+    return fmt(km, 0) + " km";
+}
+function fmtTime(s) {
+    if (s < 1) return fmt(s * 1000, 0) + " millisecondi";
+    if (s < 120) return fmt(s, 1) + " secondi";
+    if (s < 7200) return fmt(s / 60, 1) + " minuti";
+    if (s < 172800) return fmt(s / 3600, 1) + " ore";
+    if (s < 63115200) return fmt(s / 86400, 1) + " giorni";
+    return fmt(s / 31557600, 2) + " anni";
+}
+function sunGeo(jd) {   // longitudine apparente del Sole, distanza (UA), velocità orbitale terrestre (km/s)
+    const T = (jd - 2451545) / 36525, M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T, rad = Math.PI / 180;
+    const e = 0.016708634 - 0.000042037 * T - 0.0000001267 * T * T;
+    const Cc = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M * rad) + (0.019993 - 0.000101 * T) * Math.sin(2 * M * rad) + 0.000289 * Math.sin(3 * M * rad);
+    const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T, nu = M + Cc;
+    const om = 125.04 - 1934.136 * T, lon = ((L0 + Cc - 0.00569 - 0.00478 * Math.sin(om * rad)) % 360 + 360) % 360;
+    const rAU = 1.000001018 * (1 - e * e) / (1 + e * Math.cos(nu * rad));
+    const v = Math.sqrt(1.32712440018e11 * (2 / (rAU * AU) - 1 / (1.000001018 * AU)));
+    return { lon, r: rAU, v, yrs: (jd - 2451545) / 365.25 };
+}
+const CONST = [["Pesci", 351.5, 28.8], ["Ariete", 28.8, 53.4], ["Toro", 53.4, 90.1], ["Gemelli", 90.1, 118.2], ["Cancro", 118.2, 138.2], ["Leone", 138.2, 174.1], ["Vergine", 174.1, 217.8], ["Bilancia", 217.8, 241.1], ["Scorpione", 241.1, 248.0], ["Ofiuco", 248.0, 266.3], ["Sagittario", 266.3, 299.7], ["Capricorno", 299.7, 327.9], ["Acquario", 327.9, 351.5]];
+function constellationOf(lon, yrs) {
+    const l = (((lon - 50.29 * yrs / 3600) % 360) + 360) % 360;
+    for (const [n, a, b] of CONST) { if (a < b ? (l >= a && l < b) : (l >= a || l < b)) return n; }
+    return "?";
+}
+const jdOf = d => d.getTime() / 86400000 + 2440587.5;
+const LAYERS = [
+ { k: "rot", ico: "🌍", t: "Rotazione della Terra su sé stessa", col: "#00e396", v: lat => V_EQ * Math.cos(lat * Math.PI / 180),
+   why: "La Terra compie un giro rispetto alle stelle in 23 h 56 min 4 s (il giorno siderale), un po' meno delle 24 ore del giorno solare, perché intanto si sposta sull'orbita: ecco perché le rotazioni sono più dei giorni (1,0027 per giorno). La velocità dipende dalla latitudine: 1.674 km/h all'equatore, circa 1.262 km/h a San Giorgio del Sannio, zero ai poli." },
+ { k: "orb", ico: "☀️", t: "Orbita della Terra attorno al Sole", col: "#ffaa00", v: () => V_ORB,
+   why: "Un'ellisse quasi circolare (eccentricità 0,0167) lunga circa 939,9 milioni di km, percorsa in un anno siderale (365,256 giorni). La velocità non è costante (seconda legge di Keplero): 30,3 km/s al perielio (circa 3 gennaio) e 29,3 km/s all'afelio (circa 4 luglio). Il Sole è più lontano d'estate: le stagioni sono dovute all'inclinazione dell'asse, non alla distanza." },
+ { k: "pec", ico: "⭐", t: "Il Sole fra le stelle vicine", col: "#ffd166", v: () => 18.0,
+   why: "Rispetto alla media delle stelle dei dintorni (il «sistema locale di riposo»), il Sole si muove a circa 18 km/s (le stime variano da 18 a 20) verso l'apice solare, nella costellazione di Ercole, a quasi quattro unità astronomiche all'anno. È la velocità con cui il Sole «attraversa» il quartiere stellare." },
+ { k: "gal", ico: "🌌", t: "Il Sistema Solare attorno al centro della Galassia", col: "#7928ca", v: () => 230,
+   why: "Il Sole orbita attorno al centro della Via Lattea a circa 26.700 anni luce, con una velocità di circa 230 km/s (le stime vanno da 220 a 240) e un periodo di circa 230 milioni di anni (un «anno cosmico»). Questa distanza è piccolissima in confronto all'orbita: in una vita ti sposti di poche migliaia di UA." },
+ { k: "ver", ico: "↕️", t: "Salita nel piano della Galassia", col: "#4cc9f0", v: () => 7.25,
+   why: "Il Sole non si muove solo in cerchio: oscilla anche verticalmente attraverso il disco galattico. Oggi è a circa 20 parsec sopra il piano e sale a circa 7 km/s (componente W della velocità rispetto alle stelle vicine). Attraverseremo il piano fra circa 30 milioni di anni." },
+ { k: "cmb", ico: "📡", t: "Il Sole rispetto al fondo cosmico di microonde", col: "#ff4560", v: () => 369.82,
+   why: "Rispetto alla radiazione fossile del Big Bang il Sole va a 369,8 km/s verso la costellazione del Cratere. Si ricava dal «dipolo» del CMB (misurato da COBE, WMAP e Planck): è la somma vettoriale di tutti i moti precedenti e del moto della Galassia." },
+ { k: "lg", ico: "🔭", t: "Il Gruppo Locale rispetto al fondo cosmico", col: "#ff007f", v: () => 620,
+   why: "Il Gruppo Locale (la Via Lattea, Andromeda e una cinquantina di galassie) si muove a circa 620 km/s verso il Grande Attrattore e l'ammasso dell'Idra-Centauro. Il moto è dovuto all'attrazione gravitazionale di enormi masse di galassie nel superammasso Laniakea." },
+ { k: "light", ico: "💡", t: "Quanta strada ha fatto la luce nello stesso tempo", col: "#e0e0ff", v: () => C,
+   why: "Per confronto: la luce viaggia a 299.792,458 km/s, il limite di velocità dell'Universo. In una vita compie un tragitto di decine di anni luce: tutto quello che hai fatto tu, in confronto, è un passo." },
+ { k: "uni", ico: "💥", t: "Crescita del raggio dell'Universo osservabile", col: "#4caf50", v: () => V_UNI,
+   why: "Il confine dell'Universo osservabile (circa 46,5 miliardi di anni luce) cresce di c + H·R, circa 4,2 volte la velocità della luce, perché lo spazio si dilata e la luce nel frattempo arriva da più lontano. Non c'è violazione della relatività: nessuna informazione viaggia più veloce della luce. Il valore dipende dal modello cosmologico." }
+];
+let BIRTH = null;
+function parseBirth() {
+    const d = document.getElementById("birthdate").value, tm = document.getElementById("birthtime").value || "12:00", err = document.getElementById("err");
+    err.textContent = "";
+    if (!d) return null;
+    const [y, m, dd] = d.split("-").map(Number), [hh, mm] = tm.split(":").map(Number);
+    const b = new Date(y, m - 1, dd, hh || 0, mm || 0);
+    if (isNaN(b.getTime())) return null;
+    if (b > new Date()) { err.textContent = "La data di nascita non può essere nel futuro!"; return null; }
+    if (y < 1850) { err.textContent = "Scegli una data dopo il 1850."; return null; }
+    return b;
+}
+function orbitSVG(b, now) {
+    const gb = sunGeo(jdOf(b)), gn = sunGeo(jdOf(now)), R = 95, cx = 150, cy = 120, rad = Math.PI / 180;
+    const pos = lon => { const th = (lon + 180) * rad; return [cx + R * Math.cos(th), cy - R * Math.sin(th)]; };
+    const pb = pos(gb.lon), pn = pos(gn.lon);
+    const mark = [[0, "equinozio di marzo"], [90, "solstizio di giugno"], [180, "equinozio di settembre"], [270, "solstizio di dicembre"]];
+    let s = '<svg viewBox="0 0 300 250" width="100%" style="max-width:420px;margin:6px auto;display:block">';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="#3a3a66" stroke-width="1.5" stroke-dasharray="3 3"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#ffaa00"/><text x="' + cx + '" y="' + (cy + 24) + '" fill="#ffaa00" font-size="10" text-anchor="middle">Sole</text>';
+    mark.forEach(([sl, t]) => { const p = pos(sl), th = (sl + 180) * rad; s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.5" fill="#6a6a9a"/><text x="' + (cx + (R + 14) * Math.cos(th)) + '" y="' + (cy - (R + 14) * Math.sin(th) + 3) + '" fill="#8a8ab8" font-size="8" text-anchor="middle">' + t + '</text>'; });
+    s += '<circle cx="' + pb[0] + '" cy="' + pb[1] + '" r="6" fill="#00e396"/><text x="' + (pb[0] + (pb[0] > cx ? 8 : -8)) + '" y="' + (pb[1] - 8) + '" fill="#00e396" font-size="10" text-anchor="' + (pb[0] > cx ? "start" : "end") + '">tu, alla nascita</text>';
+    s += '<circle cx="' + pn[0] + '" cy="' + pn[1] + '" r="6" fill="#00d2ff"/><text x="' + (pn[0] + (pn[0] > cx ? 8 : -8)) + '" y="' + (pn[1] + 16) + '" fill="#00d2ff" font-size="10" text-anchor="' + (pn[0] > cx ? "start" : "end") + '">tu, oggi</text>';
+    s += '<text x="150" y="245" fill="#8a8ab8" font-size="9" text-anchor="middle">Orbita terrestre vista dal polo nord eclittico: la Terra gira in senso antiorario</text></svg>';
+    return s;
+}
+function inWords(ms) { const dd = Math.floor(ms / 86400000), y = Math.floor(dd / 365.25), m = Math.floor((dd - y * 365.25) / 30.44); return y > 0 ? y + (y === 1 ? " anno" : " anni") + (m > 0 ? " e " + m + (m === 1 ? " mese" : " mesi") : "") : (m > 0 ? m + (m === 1 ? " mese" : " mesi") : dd + " giorni"); }
+function milestone(b, now, label, secs) {
+    const d = new Date(b.getTime() + secs * 1000), fut = d > now;
+    return "<tr><td>" + label + "</td><td>" + d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + "</td><td>" + (fut ? "fra " + inWords(d - now) : "già festeggiato") + "</td></tr>";
+}
+function eqText(L, d, t, v) {
+    let eq = "Luce: " + fmtTime(d / C) + " per percorrere questa distanza.";
+    if (L.k === "gal") eq += " Voyager 1, in 49 anni di viaggio, è arrivata a 173 UA dalla Terra: il Sistema Solare ha percorso " + fmt(d / AU / 173, 1) + " volte quella distanza.";
+    if (L.k === "orb") eq = "Hai fatto " + fmt(t / SID_YEAR, 4) + " giri completi dell'orbita terrestre (circa " + fmt(PERIM / 1e6, 1) + " milioni di km l'uno). È " + fmt(d / AU, 0) + " volte la distanza tra la Terra e il Sole.";
+    if (L.k === "rot") eq = "Hai compiuto " + fmt(t / SID_DAY, 2) + " rotazioni complete rispetto alle stelle (una in più dei giorni solari, ogni anno).";
+    return eq;
+}
+function buildLayers() {
+    document.getElementById("layers").innerHTML = LAYERS.map(L => '<div class="card" style="border-left-color:' + L.col + '"><h3>' + L.ico + " " + L.t + '</h3><div class="big" id="b-' + L.k + '"></div><div class="eq" id="e-' + L.k + '"></div><div class="sub" id="s-' + L.k + '"></div><div class="bar"><i id="r-' + L.k + '"></i></div><div class="eq" style="color:#cfd2ff" id="q-' + L.k + '"></div><div class="why"><b>Perché:</b> ' + L.why + '</div></div>').join("");
+}
+function buildExtra() {
+    const now = new Date(), t = (now - BIRTH) / 1000;
+    const gb = sunGeo(jdOf(BIRTH)), gn = sunGeo(jdOf(now)), dpc = gb.r * AU / 1e6, peri = 147.095, ap = 152.1, pos = (dpc - peri) / (ap - peri) * 100;
+    const con = constellationOf(gb.lon, gb.yrs), ex = [];
+    ex.push('<div class="card" style="border-left-color:#00e396;grid-column:1/-1"><h3>📍 Dove eri il giorno della tua nascita</h3><div class="big">Eri a ' + fmt(dpc, 1) + ' milioni di km dal Sole</div><div class="sub">La Terra viaggiava a ' + fmt(gb.v, 2) + ' km/s. Il Sole, visto dalla Terra, si trovava nella costellazione ' + (con === "?" ? "…" : "dei <b>" + con + "</b> (la costellazione astronomica, non il segno zodiacale)") + '.</div><div class="eq">Il giorno della nascita eri al ' + fmt(Math.max(0, Math.min(100, pos)), 0) + '% del cammino tra la distanza minima dal Sole (perielio, 147,1 milioni di km, circa 3 gennaio) e la massima (afelio, 152,1 milioni di km, circa 4 luglio).</div>' + orbitSVG(BIRTH, now) + '<div class="why"><b>Perché:</b> l\'orbita terrestre è un\'ellisse quasi circolare: la distanza dal Sole varia del 3,3% nell\'anno. Il punto dell\'orbita dipende solo dal giorno dell\'anno: a ogni compleanno la Terra ritorna nello stesso punto (a meno di 6 ore), ma il Sistema Solare è già in un altro punto della Galassia, e la Galassia in un altro punto dell\'Universo.</div></div>');
+    ex.push('<div class="card" style="border-left-color:#7928ca"><h3>🌌 Il tuo angolo nella Galassia</h3><div class="big" id="x-ang"></div><div class="sub">È l\'angolo percorso attorno al centro della Via Lattea dalla nascita (un giro intero sono 1.296.000″).</div><div class="eq" id="x-gir"></div><div class="why"><b>Perché:</b> in confronto a un\'orbita di 230 milioni di anni, una vita è un battito di ciglia: occorrerebbero circa 3 milioni di vite come la tua per compiere un solo giro.</div></div>');
+    ex.push('<div class="card" style="border-left-color:#ffaa00"><h3>📅 Il calendario cosmico</h3><div class="big" id="x-cal"></div><div class="sub">Se i 13,8 miliardi di anni dell\'Universo fossero un solo anno, la tua vita sarebbe durata questo tempo.</div><div class="eq">1 secondo del calendario cosmico = circa 437 anni reali.</div><div class="why"><b>Perché:</b> nel «calendario cosmico» di Carl Sagan il Big Bang è il 1° gennaio, il Sistema Solare nasce attorno al 2 settembre (con i dati attuali) e l\'intera storia scritta dell\'umanità occupa gli ultimi secondi del 31 dicembre.</div></div>');
+    const mil = [["10.000 giorni", 864e6], ["20.000 giorni", 1728e6], ["30.000 giorni", 2592e6], ["1 miliardo di secondi (31,7 anni)", 1e9], ["2 miliardi di secondi (63,4 anni)", 2e9], ["500 lunazioni (40,4 anni)", 500 * 29.530589 * 86400], ["1.000 lunazioni (80,9 anni)", 1000 * 29.530589 * 86400], ["30 giri siderali attorno al Sole", 30 * SID_YEAR], ["50 giri siderali attorno al Sole", 50 * SID_YEAR]];
+    ex.push('<div class="card" style="border-left-color:#00d2ff;grid-column:1/-1"><h3>🎂 I tuoi compleanni cosmici</h3><table><thead><tr><th>Traguardo</th><th>Data</th><th>Quando</th></tr></thead><tbody>' + mil.map(m => milestone(BIRTH, now, m[0], m[1])).join("") + '</tbody></table><div class="why" style="margin-top:8px"><b>Perché:</b> i compleanni in anni sono una convenzione del calendario: si può festeggiare anche un traguardo di giorni, di secondi, di lunazioni o di giri attorno al Sole (l\'anno siderale dura circa 20 minuti più di quello civile).</div></div>');
+    const precNow = 50.29 * (gn.yrs - gb.yrs) / 3600;
+    ex.push('<div class="card" style="border-left-color:#ff007f"><h3>🧭 Il polo celeste si è spostato</h3><div class="big">' + fmt(precNow, 3) + ' gradi</div><div class="sub">È lo spostamento dell\'equinozio (precessione) dalla tua nascita: 50,29 secondi d\'arco all\'anno.</div><div class="why"><b>Perché:</b> l\'asse terrestre ruota come una trottola attorno a una direzione fissa, in circa 25.772 anni. Per questo le coordinate celesti vanno riferite a una data (epoca): per questo gli atlanti riportano «J2000». Oggi la Stella Polare è vicina al polo nord celeste, ma fra circa 12.000 anni il polo sarà vicino a Vega.</div></div>');
+    document.getElementById("extra").innerHTML = ex.join("");
+}
+function tick() {
+    if (!BIRTH) return;
+    const now = new Date(), t = (now - BIRTH) / 1000, lat = parseFloat(document.getElementById("lat").value) || 0;
+    document.getElementById("live").innerHTML = "Hai vissuto <b>" + fmt(t, 0) + " secondi</b> (" + fmt(t / 86400, 2) + " giorni, " + fmt(t / SID_YEAR, 4) + " anni siderali). Il contachilometri cosmico segna, ogni secondo:";
+    LAYERS.forEach(L => {
+        const v = L.v(lat), d = v * t, bar = Math.max(2, Math.log10(Math.max(v, 0.01) / 0.01) / Math.log10(V_UNI / 0.01) * 100);
+        document.getElementById("b-" + L.k).textContent = fmtKm(d);
+        document.getElementById("e-" + L.k).textContent = "= " + fmtDist(d);
+        document.getElementById("s-" + L.k).textContent = "Velocità: " + fmt(v, v < 10 ? 3 : 1) + " km/s (" + fmt(v * 3600, 0) + " km/h)";
+        document.getElementById("r-" + L.k).style.width = bar + "%";
+        document.getElementById("q-" + L.k).textContent = eqText(L, d, t, v);
+    });
+    document.getElementById("x-ang").textContent = fmt(t * 230 / (2 * Math.PI * R0_GAL) * 360 * 3600, 2) + " secondi d'arco";
+    document.getElementById("x-gir").textContent = "Giri attorno al centro galattico: " + (t / SID_YEAR / 2.3e8).toExponential(3).replace(".", ",");
+    document.getElementById("x-cal").textContent = fmt(t / (13.787e9 * SID_YEAR) * 365.25 * 86400, 3) + " secondi";
+}
+let timer = null;
+function start() {
+    BIRTH = parseBirth();
+    if (!BIRTH) { document.getElementById("out").style.display = "none"; return; }
+    document.getElementById("out").style.display = "block";
+    buildLayers(); buildExtra(); tick();
+    if (!timer) timer = setInterval(tick, 1000);
+}
+(function init() {
+    const n = new Date(), p = x => String(x).padStart(2, "0");
+    document.getElementById("birthdate").max = n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate());
+    ["birthdate", "birthtime", "lat"].forEach(id => { const e = document.getElementById(id); e.addEventListener("change", start); e.addEventListener("input", start); });
+})();
+</script>
+</body>
+</html>
