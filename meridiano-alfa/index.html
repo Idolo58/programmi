@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un Solo Sole, lo Stesso Istante - Il meridiano di San Giorgio del Sannio</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#080c1c;--panel:#111936;--panel2:#0c1330;--line:rgba(255,255,255,.1);--txt:#e7ebff;--mut:#9aa6d6;--acc:#ff9f43;--acc2:#ffd27a;--blue:#4cc9f0}
+body{margin:0;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;background:radial-gradient(circle at 15% 0%,#1b2352 0%,var(--bg) 55%);color:var(--txt);line-height:1.6}
+header{text-align:center;padding:42px 18px 18px}
+h1{margin:0;font-size:clamp(1.7rem,4.6vw,2.8rem);background:linear-gradient(90deg,#ffd27a,#ff9f43,#ff6b6b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{margin:10px auto 0;max-width:780px;color:var(--mut)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:18px 0}
+.card h2{margin:0 0 10px;font-size:1.3rem;color:var(--acc2)}
+.card h3{margin:16px 0 4px;font-size:1rem;color:#ffb4a2}
+.card p,.card li{color:#d3d9f6;font-size:.96rem}
+.card ul,.card ol{padding-left:22px}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:8px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.tile span{font-size:1.25rem;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.tile small{display:block;color:var(--mut);font-size:.78rem}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select{font-family:inherit;font-size:.9rem;background:#1a2450;color:var(--txt);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{background:#243070}
+button.primary{background:linear-gradient(45deg,#ff9f43,#ff6b6b);color:#1a1030;font-weight:700;border:none;padding:10px 20px;font-size:1rem}
+button.on{background:var(--acc);color:#1a1030;border-color:var(--acc)}
+label.chk{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:.85rem;cursor:pointer}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:16px}
+#stage{position:relative;background:radial-gradient(circle at 50% 40%,#10234b 0%,#060a1a 75%);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+canvas{display:block;width:100%}
+#status{position:absolute;left:10px;bottom:8px;font-size:.75rem;color:var(--mut)}
+#hud{position:absolute;left:12px;top:10px;font-size:.85rem;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
+#hud b{color:var(--acc2)}
+#detail{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;min-height:190px}
+#detail h3{margin:0 0 2px;color:#fff;font-size:1.15rem}
+#detail .k{color:var(--mut);font-size:.82rem}
+#detail p{margin:6px 0 0;font-size:.88rem}
+#list{position:relative;max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+#list div{display:flex;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:.86rem;cursor:pointer;transition:opacity .4s,background .3s}
+#list div:hover{background:#18224c}
+#list div.cur{background:rgba(255,159,67,.22)}
+#list div.hid{opacity:.12}
+#list i{font-style:normal;color:var(--mut);min-width:22px;text-align:right}
+#list em{font-style:normal;color:var(--mut);margin-left:auto;font-size:.78rem}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:880px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--acc2);white-space:nowrap;position:sticky;top:0;background:#0f1633}
+tr.ref td{background:rgba(255,159,67,.14);font-weight:600}
+.box{background:rgba(76,201,240,.08);border-left:4px solid var(--blue);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.formula{display:block;text-align:center;font-family:'Times New Roman',serif;font-size:1.15rem;color:var(--acc2);margin:10px 0}
+#nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 0}
+#nav a{color:#ffd9a0;border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:.82rem;text-decoration:none}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+input[type=search]{background:#0b1230;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 12px;min-width:200px;font-family:inherit}
+.era{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px}
+footer{text-align:center;padding:24px;color:var(--mut);font-size:.85rem}
+@media(max-width:860px){.mapgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Un Solo Sole, lo Stesso Istante</h1>
+ <p class="sub">Il meridiano α (alfa) di San Giorgio del Sannio, 14° 51' E: un viaggio dal Polo Sud al Polo Nord attraverso le città in cui, nello stesso istante, il Sole è al punto più alto.</p>
+</header>
+<div class="wrap">
+<nav id="nav"><a href="#mappa">La carta</a><a href="#tabella">Le città</a><a href="#g-perche">Perché lo stesso istante</a><a href="#g-tempo">Tempo solare e civile</a><a href="#g-eot">Equazione del tempo</a><a href="#g-erat">Eratostene</a><a href="#g-paesi">Dove passa</a><a href="#g-formule">Le formule</a><a href="#g-faq">Domande</a></nav>
+
+<div class="card"><h2>⏱️ Il tempo, adesso</h2>
+ <div class="live">
+  <div class="tile"><b>Orologio civile (Italia)</b><span id="clock">--:--:--</span><small id="clockdate"></small></div>
+  <div class="tile"><b>Ora solare media di San Giorgio (LMT)</b><span id="lmt">--:--:--</span><small>Dipende solo dalla longitudine: UTC + 14,85° ÷ 15°</small></div>
+  <div class="tile"><b>Mezzogiorno solare vero, oggi</b><span id="noon">--:--:--</span><small id="noonsub"></small></div>
+  <div class="tile"><b>Sole in questo istante</b><span id="sunnow">--</span><small id="sunsub"></small></div>
+ </div>
+</div>
+
+<div class="card" id="mappa"><h2>🌍 La carta del meridiano α</h2>
+ <p>Premi il pulsante: la carta percorre il meridiano dal Polo Sud al Polo Nord e fa comparire, una dopo l'altra, le città (o i luoghi) a meno di circa 1,5° dal meridiano (cioè a poche decine di chilometri nella direzione est-ovest; l'unica eccezione è la base antartica Novolazarevskaya, a 110 km). Puoi scegliere il globo o la carta piana, mostrare il giorno e la notte e portare il Sole proprio sul meridiano α.</p>
+ <div class="controls">
+  <button class="primary" id="btn-go">▶ Avvia il viaggio da Sud a Nord</button>
+  <button id="btn-pause" disabled>⏸ Pausa</button>
+  <button id="btn-all">Mostra tutte</button>
+  <select id="speed"><option value="0.6">Lento</option><option value="1" selected>Normale</option><option value="2">Veloce</option></select>
+  <button id="v-globe" class="on">Globo</button><button id="v-flat">Carta piana</button>
+  <label class="chk"><input type="checkbox" id="chk-night" checked> Giorno e notte</label>
+  <button id="btn-noon">☀️ Sole sul meridiano α</button>
+ </div>
+ <div class="mapgrid">
+  <div id="stage"><canvas id="cv" width="900" height="620"></canvas><div id="hud"></div><div id="status"></div></div>
+  <div><div id="detail"></div><div id="list"></div></div>
+ </div>
+ <p class="sub" style="text-align:left;font-size:.78rem;margin-top:8px">Dati cartografici: Natural Earth (pubblico dominio), forniti da world-atlas; la mappa si carica da internet. Le posizioni sono arrotondate al centesimo di grado.</p>
+</div>
+
+<div class="card" id="tabella"><h2>📋 Le <span id="ncity">0</span> località sul meridiano α</h2>
+ <p>Ordinate da sud a nord. Lo <b>scarto orario</b> è il tempo di cui il mezzogiorno solare vero anticipa (città a est) o ritarda (città a ovest) rispetto a San Giorgio del Sannio: 4 minuti per ogni grado di longitudine. Le ultime due colonne sono calcolate per la data di oggi.</p>
+ <div class="filters"><input type="search" id="q" placeholder="Cerca una località o un paese"><select id="grp"></select><select id="srt"><option value="lat">Da sud a nord</option><option value="dist">Per distanza dal meridiano</option><option value="name">In ordine alfabetico</option></select></div>
+ <div class="tablewrap"><table><thead><tr><th>Località</th><th>Paese</th><th>Latitudine</th><th>Longitudine</th><th>Scarto</th><th>Distanza dal meridiano</th><th>Lungo il parallelo</th><th>Scarto orario del Sole</th><th>Altezza del Sole a mezzogiorno oggi</th><th>Orologio locale a quell'istante</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+
+<div class="card" id="g-perche"><h2>Perché il Sole è al meridiano «nello stesso istante»</h2>
+ <p>La Terra compie un giro in 24 ore: ogni ora ruota di 15° e ogni punto della superficie «attraversa» il Sole una volta al giorno. Il mezzogiorno solare vero è l'istante in cui il Sole culmina, cioè passa per il meridiano del luogo (il semicerchio che unisce i Poli). Due luoghi sullo stesso meridiano hanno quindi lo stesso mezzogiorno, qualunque sia la loro latitudine: a Longyearbyen, a Praga, a Catania e a Walvis Bay il Sole è nel punto più alto <b>nello stesso istante</b>, ma a quote molto diverse.</p>
+ <div class="box"><b>Non solo il Sole</b>: tutti gli astri culminano contemporaneamente lungo un meridiano. Lo stesso vale per le stelle: la stella che culmina a San Giorgio culmina, nel medesimo istante, a Praga e a Windhoek. Per questo gli astronomi misurano il <i>tempo siderale locale</i> dalla longitudine e non dalla latitudine.</div>
+ <h3>Che cos'è il meridiano α</h3><p>In questo programma chiamiamo «meridiano α» (alfa) il meridiano che passa per San Giorgio del Sannio, a 14,85° (14° 51') Est di Greenwich. È un meridiano di riferimento locale, scelto per confrontare le altre località. Il suo semicerchio opposto (l'antimeridiano) è a 165,15° Ovest, nel Pacifico, dove è mezzanotte solare nello stesso istante.</p>
+</div>
+
+<div class="card" id="g-tempo"><h2>Tempo solare, tempo medio e tempo civile</h2>
+ <ul>
+ <li><b>Tempo solare vero</b>: quello della meridiana, dato dalla posizione reale del Sole. Il giorno solare vero varia di durata nel corso dell'anno (da circa 23 h 59 min 39 s a 24 h 0 min 30 s).</li>
+ <li><b>Tempo solare medio</b>: quello di un «Sole medio» che si muove uniformemente. La differenza fra i due è l'<i>equazione del tempo</i> (fino a ±16 minuti).</li>
+ <li><b>Tempo medio locale (LMT)</b>: tempo medio di un luogo: differisce da quello di Greenwich di 4 minuti per ogni grado di longitudine. Per San Giorgio: UTC + 59 min 24 s.</li>
+ <li><b>Tempo civile (fusi orari)</b>: per comodità tutti i luoghi di una fascia usano lo stesso orologio. L'Italia usa l'ora dell'Europa centrale (CET, UTC+1), basata sul 15° meridiano est, e dall'ultima domenica di marzo all'ultima di ottobre l'ora legale (CEST, UTC+2). Il fuso è stato adottato dall'Italia il 1° novembre 1893; prima ogni città aveva il proprio tempo locale o quello di Roma.</li></ul>
+ <p>Per questo a San Giorgio del Sannio, che è 0,15° a ovest del 15° meridiano, il mezzogiorno solare <i>medio</i> cade alle 12:00:36 dell'ora CET (13:00:36 in estate); a questo valore bisogna aggiungere o togliere l'equazione del tempo.</p>
+ <div class="box"><b>Alla stessa ora solare, orologi diversi</b>: nelle stesse città allineate lungo il meridiano α gli orologi civili segnano orari diversi, perché i governi scelgono i fusi: quando a San Giorgio è mezzogiorno, in Namibia (fuso CAT, UTC+2) l'orologio può segnare le 13, in Libia (UTC+2) le 13 e a Novolazarevskaya, in Antartide (UTC+3), le 14. L'ultima colonna della tabella lo mostra.</div></div>
+
+<div class="card" id="g-eot"><h2>L'equazione del tempo: perché il mezzogiorno vero si sposta</h2>
+ <p>Il Sole non attraversa il meridiano sempre alla stessa ora dell'orologio. Due effetti si sommano: l'orbita terrestre è ellittica (la Terra è più veloce al perielio, in gennaio) e l'asse è inclinato di 23,44° rispetto all'orbita. Il risultato è la curva qui sotto, con un massimo di circa +16 minuti ai primi di novembre e un minimo di circa −14 minuti a metà febbraio.</p>
+ <canvas id="eot" width="900" height="260" style="max-width:100%;background:#0c1330;border-radius:10px"></canvas>
+ <p id="eottxt" style="margin-top:8px"></p>
+ <span class="formula">E(minuti) = 229,18 · (0,000075 + 0,001868 cosγ − 0,032077 sinγ − 0,014615 cos2γ − 0,040849 sin2γ)</span>
+ <p class="small" style="font-size:.82rem;color:var(--mut)">γ = 2π (N − 1) / 365, con N il giorno dell'anno (formula di Spencer, 1971; precisione di circa 30 secondi). Oggi il mezzogiorno vero a San Giorgio è alle ore indicate in alto: dipende dalla combinazione di longitudine (in media il Sole passa a San Giorgio 59,4 minuti prima che a Greenwich) ed equazione del tempo.</p>
+</div>
+
+<div class="card" id="g-erat"><h2>🧪 L'esperimento di Eratostene, con le tue città</h2>
+ <p>Intorno al 240 a.C. Eratostene di Cirene misurò la circonferenza della Terra confrontando il Sole a mezzogiorno in due città, Siene (Assuan) e Alessandria, che ritenne sullo stesso meridiano (in realtà distano circa 3° di longitudine). Il metodo funziona benissimo con due città sul meridiano α: scegli due località e guarda quanto il Sole è lontano dallo zenit in ciascuna a mezzogiorno di oggi.</p>
+ <div class="controls"><select id="ea"></select><select id="eb"></select></div>
+ <div id="eres" class="box"></div>
+ <p>Eratostene misurò solo un angolo (7,2°, un cinquantesimo di circonferenza) e una distanza (5.000 stadi): ne ricavò 250.000 stadi. Lo stadio egiziano valeva circa 157,5 m (da cui circa 39.400 km, con un errore del 2%), mentre lo stadio attico, di circa 185 m, darebbe 46.000 km. Con gli strumenti di oggi la circonferenza lungo un meridiano è di 40.008 km, all'equatore di 40.075 km: la Terra è schiacciata ai poli.</p></div>
+
+<div class="card" id="g-paesi"><h2>Dove passa il meridiano α</h2>
+ <p>Da Sud a Nord, il meridiano 14,85° E attraversa o sfiora (indicativamente): l'Antartide (Terra della Regina Maud), l'Oceano Atlantico meridionale, la Namibia, la Repubblica del Congo e la RD del Congo, il Camerun e il Ciad (lago Ciad), la Libia (Fezzan e Tripolitania), il Mar Mediterraneo, la Sicilia sud-orientale, l'Italia (Campania, Molise e Abruzzo), il Mare Adriatico, la Croazia, la Slovenia, l'Austria (Carinzia), la Repubblica Ceca, la Germania (Sassonia), la Polonia, il Mar Baltico, la Svezia, la Norvegia, l'Oceano Artico e, nell'estremo Nord, Spitsbergen nelle Svalbard.</p>
+ <div class="era">
+  <div class="tile"><b>Il 15° meridiano est</b><small>Base dell'ora dell'Europa centrale (CET, UTC+1) e asse del fuso UTM 33, che copre l'Italia centro-meridionale. San Giorgio è 0,15° a ovest.</small></div>
+  <div class="tile"><b>Etna e Termoli</b><small>Il vulcano più alto d'Europa e la città molisana sono quasi esattamente sul 15° meridiano: 0,14° di scarto.</small></div>
+  <div class="tile"><b>Kinshasa e Brazzaville</b><small>Le due capitali più vicine del mondo (2-3 km sul fiume Congo) sono a 15,3° E, circa 0,45° a est di α.</small></div>
+ </div></div>
+
+<div class="card" id="g-formule"><h2>🧮 Le formule usate dal programma</h2>
+ <h3>1. Distanza lungo il parallelo</h3>
+ <span class="formula">s = Δλ · (π/180) · N cos φ, &nbsp; N = a / √(1 − e² sin²φ)</span>
+ <p>Dove Δλ è la differenza di longitudine, φ la latitudine, a = 6.378,137 km il raggio equatoriale e e² = 0,00669438 il quadrato dell'eccentricità dell'ellissoide WGS84. Il vecchio calcolo «Δλ × 111,32 × cos φ» è un caso particolare: 111,32 km è la lunghezza di un grado all'equatore e cosφ restringe il grado verso i poli.</p>
+ <h3>2. Distanza minima dal meridiano</h3>
+ <span class="formula">d = R · arcsin( cos φ · sin Δλ )</span>
+ <p>È la distanza lungo la «perpendicolare» al meridiano (un cerchio massimo), con R = 6.371,0088 km. Per scarti piccoli è quasi uguale al valore lungo il parallelo; per le località più nordiche è leggermente maggiore. Per esempio a Longyearbyen (78° N) 0,78° di longitudine valgono solo 17,7 km.</p>
+ <h3>3. Scarto orario del mezzogiorno</h3>
+ <span class="formula">Δt = 4 minuti × Δλ (gradi)</span>
+ <p>La città a est del meridiano α vede il Sole culminare <b>prima</b> di San Giorgio; quella a ovest, <b>dopo</b>. (Nella prima versione del programma il segno era invertito.)</p>
+ <h3>4. Altezza del Sole a mezzogiorno</h3>
+ <span class="formula">h = 90° − |φ − δ|</span>
+ <p>δ è la declinazione del Sole (da −23,44° al solstizio d'inverno a +23,44° a quello d'estate). Se h è negativa il Sole non sorge: è la notte polare.</p>
+ <h3>5. Giorno e notte sulla carta</h3>
+ <p>Il punto subsolare (dove il Sole è allo zenit) ha latitudine δ e longitudine λ<sub>s</sub> = −15° · (T<sub>UTC</sub> − 12 h) − E/4. La metà illuminata è il cerchio di raggio 90° attorno a quel punto.</p></div>
+
+<div class="card" id="g-faq"><h2>Domande frequenti</h2>
+ <h3>Il mezzogiorno è l'istante in cui il Sole è più in alto?</h3><p>Sì, per definizione il mezzogiorno solare vero è l'istante della culminazione superiore. È anche il momento in cui l'ombra di un'asta verticale è più corta e punta esattamente a Nord (nell'emisfero boreale, fuori dai tropici).</p>
+ <h3>Perché le città sullo stesso meridiano hanno lo stesso mezzogiorno ma ore diverse sull'orologio?</h3><p>Perché l'ora civile è una convenzione politica: i fusi orari seguono i confini degli Stati e non i meridiani.</p>
+ <h3>Quanto varia il mezzogiorno vero nell'arco dell'anno?</h3><p>A San Giorgio del Sannio da circa 11:44 a 12:15 (ora CET, senza ora legale), per effetto dell'equazione del tempo; la media è alle 12:00:36.</p>
+ <h3>Perché la longitudine delle città non è mai esattamente quella del meridiano?</h3><p>Perché i meridiani sono linee immaginarie: la probabilità che una città sia a meno di 0,01° (circa 800 metri a 41° N) è bassa, ma Pozzallo, Karlshamn e Växjö sono a meno di 0,05°.</p></div>
+</div>
+<footer>Realizzato con l'I.A. su progetto di dr. Idolo Tedesco (idolo1958 Instagram)</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+const LON0 = 14.85, LAT0 = 41.0667, RAD = Math.PI / 180;
+const CITIES = [{"n": "Polo Sud geografico", "c": "Antartide", "lat": -90, "lon": 14.85, "tz": "UTC", "g": "Antartide", "note": "Tutti i meridiani convergono in questo punto: è dove si incontrano tutti i fusi orari.", "pole": true}, {"n": "Stazione Novolazarevskaya", "c": "Antartide (Russia)", "lat": -70.7766, "lon": 11.8316, "tz": "Antarctica/Syowa", "g": "Antartide", "note": "Base russa nella Terra della Regina Maud, fondata nel 1961: in dicembre il Sole non tramonta mai."}, {"n": "Lüderitz", "c": "Namibia", "lat": -26.6481, "lon": 15.1594, "tz": "Africa/Windhoek", "g": "Africa australe", "note": "Porto del deserto del Namib con architettura di stile tedesco, vicino alla città fantasma di Kolmanskop."}, {"n": "Walvis Bay", "c": "Namibia", "lat": -22.9575, "lon": 14.5053, "tz": "Africa/Windhoek", "g": "Africa australe", "note": "Porto atlantico con una grande laguna frequentata da migliaia di fenicotteri."}, {"n": "Swakopmund", "c": "Namibia", "lat": -22.6784, "lon": 14.5266, "tz": "Africa/Windhoek", "g": "Africa australe", "note": "Fondata dai tedeschi nel 1892: qui le dune del Namib incontrano l'oceano."}, {"n": "Ondangwa", "c": "Namibia", "lat": -17.9115, "lon": 15.9764, "tz": "Africa/Windhoek", "g": "Africa australe", "note": "Cittadina del nord della Namibia, nella regione dell'Ovamboland."}, {"n": "Kinshasa", "c": "RD del Congo", "lat": -4.3224, "lon": 15.307, "tz": "Africa/Kinshasa", "g": "Africa centrale", "note": "Capitale della Repubblica Democratica del Congo, tra le più grandi città africane (oltre 15 milioni di abitanti)."}, {"n": "Brazzaville", "c": "Rep. del Congo", "lat": -4.2634, "lon": 15.2429, "tz": "Africa/Brazzaville", "g": "Africa centrale", "note": "Capitale della Repubblica del Congo: sull'altra sponda del fiume c'è Kinshasa."}, {"n": "Maroua", "c": "Camerun", "lat": 10.5956, "lon": 14.3247, "tz": "Africa/Douala", "g": "Africa centrale", "note": "Capoluogo dell'Estremo Nord camerunese, ai margini del Sahel."}, {"n": "Kousséri", "c": "Camerun", "lat": 12.0768, "lon": 15.0306, "tz": "Africa/Douala", "g": "Africa centrale", "note": "Città sul fiume Chari, proprio di fronte a N'Djamena."}, {"n": "N'Djamena", "c": "Ciad", "lat": 12.1348, "lon": 15.0557, "tz": "Africa/Ndjamena", "g": "Africa centrale", "note": "Capitale del Ciad, quasi sulla stessa longitudine dell'Etna e di Termoli (15° E)."}, {"n": "Bol", "c": "Ciad", "lat": 13.4583, "lon": 14.7167, "tz": "Africa/Ndjamena", "g": "Africa centrale", "note": "Sulle rive del Lago Ciad, che dagli anni Sessanta si è ridotto a una frazione della sua estensione."}, {"n": "Murzuq", "c": "Libia", "lat": 25.9155, "lon": 13.9184, "tz": "Africa/Tripoli", "g": "Sahara", "note": "Oasi del Fezzan, nel Sahara libico."}, {"n": "Sabha", "c": "Libia", "lat": 27.0377, "lon": 14.4283, "tz": "Africa/Tripoli", "g": "Sahara", "note": "Capoluogo del Fezzan, nel cuore del Sahara."}, {"n": "Misurata", "c": "Libia", "lat": 32.3754, "lon": 15.092, "tz": "Africa/Tripoli", "g": "Sahara", "note": "Uno dei principali porti libici sul Mediterraneo."}, {"n": "Zliten", "c": "Libia", "lat": 32.4674, "lon": 14.5687, "tz": "Africa/Tripoli", "g": "Sahara", "note": "Città costiera della Tripolitania, sul Mediterraneo."}, {"n": "La Valletta", "c": "Malta", "lat": 35.8989, "lon": 14.5146, "tz": "Europe/Malta", "g": "Mediterraneo e Italia", "note": "Capitale di Malta, la più piccola capitale dell'Unione europea."}, {"n": "Pozzallo", "c": "Italia (Sicilia)", "lat": 36.7282, "lon": 14.8505, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Porto della Sicilia sud-orientale: ha la stessa longitudine di San Giorgio del Sannio (14,85° E)."}, {"n": "Noto", "c": "Italia (Sicilia)", "lat": 36.8914, "lon": 15.0689, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Capitale del barocco siciliano, patrimonio UNESCO."}, {"n": "Catania", "c": "Italia (Sicilia)", "lat": 37.5079, "lon": 15.083, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Città ai piedi dell'Etna."}, {"n": "Etna (vetta)", "c": "Italia (Sicilia)", "lat": 37.751, "lon": 14.9934, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Il più alto vulcano attivo d'Europa, a circa 3.300 m."}, {"n": "Messina", "c": "Italia (Sicilia)", "lat": 38.1938, "lon": 15.554, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Sullo Stretto, di fronte alla Calabria."}, {"n": "Nicotera", "c": "Italia (Calabria)", "lat": 38.5575, "lon": 15.9358, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Borgo sulla Costa degli Dei."}, {"n": "Cosenza", "c": "Italia (Calabria)", "lat": 39.2983, "lon": 16.2536, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Capoluogo bruzio, ai piedi della Sila."}, {"n": "Salerno", "c": "Italia (Campania)", "lat": 40.6824, "lon": 14.7681, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Sul golfo omonimo, porta della Costiera Amalfitana."}, {"n": "Napoli", "c": "Italia (Campania)", "lat": 40.8518, "lon": 14.2681, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Terza città d'Italia, ai piedi del Vesuvio."}, {"n": "Avellino", "c": "Italia (Campania)", "lat": 40.9146, "lon": 14.7906, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Capoluogo dell'Irpinia."}, {"n": "San Giorgio del Sannio", "c": "Italia (Campania)", "lat": 41.0667, "lon": 14.85, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Il punto di riferimento: il meridiano α passa da qui.", "ref": true}, {"n": "Benevento", "c": "Italia (Campania)", "lat": 41.1298, "lon": 14.7826, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Capoluogo del Sannio, la città dell'Arco di Traiano."}, {"n": "Campobasso", "c": "Italia (Molise)", "lat": 41.5603, "lon": 14.6628, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Capoluogo del Molise."}, {"n": "Termoli", "c": "Italia (Molise)", "lat": 42.0036, "lon": 14.9959, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Sull'Adriatico e quasi esattamente sul 15° meridiano est, quello su cui è fondata l'ora dell'Europa centrale."}, {"n": "Vasto", "c": "Italia (Abruzzo)", "lat": 42.1118, "lon": 14.7083, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Sulla Costa dei Trabocchi."}, {"n": "Civitanova Marche", "c": "Italia (Marche)", "lat": 43.3047, "lon": 13.7302, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Cittadina della costa marchigiana."}, {"n": "Ancona", "c": "Italia (Marche)", "lat": 43.6158, "lon": 13.5189, "tz": "Europe/Rome", "g": "Mediterraneo e Italia", "note": "Capoluogo delle Marche e porto sull'Adriatico."}, {"n": "Zadar (Zara)", "c": "Croazia", "lat": 44.1194, "lon": 15.2314, "tz": "Europe/Zagreb", "g": "Europa centrale", "note": "Città dalmata, famosa per l'«Organo marino», un'installazione sonora sul lungomare."}, {"n": "Rijeka (Fiume)", "c": "Croazia", "lat": 45.3271, "lon": 14.4422, "tz": "Europe/Zagreb", "g": "Europa centrale", "note": "Principale porto croato, già Fiume."}, {"n": "Ljubljana (Lubiana)", "c": "Slovenia", "lat": 46.0569, "lon": 14.5058, "tz": "Europe/Ljubljana", "g": "Europa centrale", "note": "Capitale della Slovenia, sul fiume Ljubljanica."}, {"n": "Klagenfurt", "c": "Austria", "lat": 46.6247, "lon": 14.305, "tz": "Europe/Vienna", "g": "Europa centrale", "note": "Capoluogo della Carinzia, sul lago Wörthersee."}, {"n": "Graz", "c": "Austria", "lat": 47.0707, "lon": 15.4395, "tz": "Europe/Vienna", "g": "Europa centrale", "note": "Seconda città austriaca, con il centro storico patrimonio UNESCO."}, {"n": "Linz", "c": "Austria", "lat": 48.3069, "lon": 14.2858, "tz": "Europe/Vienna", "g": "Europa centrale", "note": "Sul Danubio, sede del festival Ars Electronica."}, {"n": "České Budějovice", "c": "Rep. Ceca", "lat": 48.9747, "lon": 14.4747, "tz": "Europe/Prague", "g": "Europa centrale", "note": "La città della birra Budweiser (Budvar)."}, {"n": "Jindřichův Hradec", "c": "Rep. Ceca", "lat": 49.1444, "lon": 15.0033, "tz": "Europe/Prague", "g": "Europa centrale", "note": "Cittadina dominata da un grande castello, a un passo dal 15° meridiano."}, {"n": "Praga", "c": "Rep. Ceca", "lat": 50.0755, "lon": 14.4378, "tz": "Europe/Prague", "g": "Europa centrale", "note": "Capitale della Repubblica Ceca, sulla Moldava."}, {"n": "Liberec", "c": "Rep. Ceca", "lat": 50.7663, "lon": 15.0543, "tz": "Europe/Prague", "g": "Europa centrale", "note": "Città ai piedi dei monti Jizera."}, {"n": "Zittau", "c": "Germania", "lat": 50.8969, "lon": 14.8077, "tz": "Europe/Berlin", "g": "Europa centrale", "note": "Cittadina sassone al confine con Polonia e Cechia: dista soli 0,04° dal meridiano α."}, {"n": "Jelenia Góra", "c": "Polonia", "lat": 50.9044, "lon": 15.7194, "tz": "Europe/Warsaw", "g": "Europa centrale", "note": "Ai piedi dei Monti dei Giganti (Karkonosze)."}, {"n": "Görlitz", "c": "Germania", "lat": 51.1527, "lon": 14.9873, "tz": "Europe/Berlin", "g": "Europa centrale", "note": "Qui passa il 15° meridiano est, base dell'ora dell'Europa centrale (CET)."}, {"n": "Cottbus", "c": "Germania", "lat": 51.7563, "lon": 14.3329, "tz": "Europe/Berlin", "g": "Europa centrale", "note": "Città del Brandeburgo, nella regione della Lusazia."}, {"n": "Gorzów Wielkopolski", "c": "Polonia", "lat": 52.7368, "lon": 15.2288, "tz": "Europe/Warsaw", "g": "Europa centrale", "note": "Sulla Warta, nella Polonia occidentale."}, {"n": "Szczecin (Stettino)", "c": "Polonia", "lat": 53.4285, "lon": 14.5528, "tz": "Europe/Warsaw", "g": "Europa centrale", "note": "Porto polacco sull'Oder, vicino al Baltico."}, {"n": "Rønne (Bornholm)", "c": "Danimarca", "lat": 55.1, "lon": 14.7, "tz": "Europe/Copenhagen", "g": "Nord Europa e Artico", "note": "Principale città dell'isola di Bornholm, nel Mar Baltico."}, {"n": "Karlskrona", "c": "Svezia", "lat": 56.1612, "lon": 15.5869, "tz": "Europe/Stockholm", "g": "Nord Europa e Artico", "note": "Base navale svedese, patrimonio UNESCO."}, {"n": "Karlshamn", "c": "Svezia", "lat": 56.17, "lon": 14.86, "tz": "Europe/Stockholm", "g": "Nord Europa e Artico", "note": "Porto svedese sul Baltico, a soli 0,01° dal meridiano α."}, {"n": "Växjö", "c": "Svezia", "lat": 56.879, "lon": 14.8059, "tz": "Europe/Stockholm", "g": "Nord Europa e Artico", "note": "Città dello Småland, a soli 0,04° dal meridiano α."}, {"n": "Östersund", "c": "Svezia", "lat": 63.1792, "lon": 14.6357, "tz": "Europe/Stockholm", "g": "Nord Europa e Artico", "note": "Sul lago Storsjön, nella regione dello Jämtland."}, {"n": "Bodø", "c": "Norvegia", "lat": 67.2804, "lon": 14.4049, "tz": "Europe/Oslo", "g": "Nord Europa e Artico", "note": "Appena a nord del Circolo Polare Artico: d'estate c'è il sole di mezzanotte."}, {"n": "Svolvær (Lofoten)", "c": "Norvegia", "lat": 68.2342, "lon": 14.5683, "tz": "Europe/Oslo", "g": "Nord Europa e Artico", "note": "Capoluogo delle isole Lofoten."}, {"n": "Sortland (Vesterålen)", "c": "Norvegia", "lat": 68.6962, "lon": 15.414, "tz": "Europe/Oslo", "g": "Nord Europa e Artico", "note": "Nelle isole Vesterålen, detta «la città azzurra»."}, {"n": "Longyearbyen (Svalbard)", "c": "Norvegia (Svalbard)", "lat": 78.2232, "lon": 15.6267, "tz": "Arctic/Longyearbyen", "g": "Nord Europa e Artico", "note": "La più settentrionale città del mondo con oltre mille abitanti: circa 4 mesi di notte polare."}, {"n": "Polo Nord geografico", "c": "Artico", "lat": 90, "lon": 14.85, "tz": "UTC", "g": "Nord Europa e Artico", "note": "Anche qui convergono tutti i meridiani: ogni direzione è verso Sud.", "pole": true}];
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const fmt = (n, d) => n.toLocaleString("it-IT", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const p2 = n => String(Math.floor(n)).padStart(2, "0");
+function parallelKm(lat, dlon) { const f = lat * RAD, N = 6378.137 / Math.sqrt(1 - 0.00669438 * Math.sin(f) ** 2); return Math.abs(dlon) * RAD * N * Math.cos(f); }
+function minDistKm(lat, dlon) { return 6371.0088 * Math.asin(Math.cos(lat * RAD) * Math.sin(Math.abs(dlon) * RAD)); }
+function dayOfYear(d) { return Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 86400000); }
+function solar(date) {
+    const g = 2 * Math.PI / 365 * (dayOfYear(date) - 1 + (date.getUTCHours() - 12) / 24);
+    const eot = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const decl = (0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g)) / RAD;
+    return { eot, decl };
+}
+function noonDate(day) {       // istante (UTC) del mezzogiorno solare vero a LON0 nella data civile 'day'
+    const base = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 12));
+    const s = solar(base);
+    return new Date(base.getTime() + (-4 * LON0 - s.eot) * 60000);
+}
+function clockIn(date, tz, secs) {
+    try { return date.toLocaleTimeString("it-IT", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: secs ? "2-digit" : undefined }); } catch (e) { return "—"; }
+}
+function offsetIn(date, tz) {
+    try { const p = new Intl.DateTimeFormat("en-GB", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(date).find(x => x.type === "timeZoneName"); return p ? p.value.replace("GMT", "UTC").replace("UTC", "UTC") : ""; } catch (e) { return ""; }
+}
+function diffText(dlon) {
+    const s = Math.round(Math.abs(dlon) * 240); if (s === 0) return "Stesso istante";
+    const t = s >= 60 ? Math.floor(s / 60) + " min " + (s % 60) + " s" : s + " s";
+    return (dlon > 0 ? "Culmina " : "Culmina ") + t + (dlon > 0 ? " prima" : " dopo");
+}
+function altText(lat, decl) {
+    const h = 90 - Math.abs(lat - decl);
+    if (h < 0) return "notte polare (" + fmt(h, 1) + "°)";
+    const dir = lat > decl ? "a Sud" : (lat < decl ? "a Nord" : "allo zenit");
+    return fmt(h, 1) + "° (" + dir + ")";
+}
+/* ---------- tabella ---------- */
+function tabRows() {
+    const q = document.getElementById("q").value.trim().toLowerCase(), g = document.getElementById("grp").value, s = document.getElementById("srt").value;
+    const today = new Date(), nd = noonDate(today), sol = solar(nd);
+    let rows = CITIES.filter(c => (g === "all" || c.g === g) && (!q || (c.n + " " + c.c).toLowerCase().indexOf(q) >= 0));
+    const dist = c => c.pole ? 0 : minDistKm(c.lat, c.lon - LON0);
+    if (s === "dist") rows.sort((a, b) => dist(a) - dist(b)); else if (s === "name") rows.sort((a, b) => a.n.localeCompare(b.n, "it")); else rows.sort((a, b) => a.lat - b.lat);
+    document.getElementById("tb").innerHTML = rows.map(c => {
+        const dl = c.lon - LON0, m = c.pole ? 0 : minDistKm(c.lat, dl), pk = c.pole ? 0 : parallelKm(c.lat, dl);
+        return "<tr" + (c.ref ? ' class="ref"' : "") + "><td>" + c.n + "</td><td>" + c.c + "</td><td>" + fmt(c.lat, 2) + "° " + (c.lat < 0 ? "S" : "N") + "</td><td>" + (c.pole ? "tutte" : fmt(c.lon, 2) + "° E") + "</td><td>" + (c.pole ? "—" : (dl > 0 ? "+" : "") + fmt(dl, 2) + "°") + "</td><td>" + (c.pole ? "0 km" : (m < 1 ? "< 1 km" : fmt(m, 0) + " km")) + "</td><td>" + (c.pole ? "—" : (pk < 1 ? "< 1 km" : fmt(pk, 0) + " km")) + "</td><td>" + (c.pole ? "—" : diffText(dl)) + "</td><td>" + altText(c.lat, sol.decl) + "</td><td>" + clockIn(nd, c.tz) + " <small>(" + offsetIn(nd, c.tz) + ")</small></td></tr>";
+    }).join("");
+}
+/* ---------- orologi ---------- */
+function updateClocks() {
+    const now = new Date();
+    document.getElementById("clock").textContent = clockIn(now, "Europe/Rome", true);
+    document.getElementById("clockdate").textContent = now.toLocaleDateString("it-IT", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " (" + offsetIn(now, "Europe/Rome") + ")";
+    const lmt = new Date(now.getTime() + LON0 / 15 * 3600000);
+    document.getElementById("lmt").textContent = p2(lmt.getUTCHours()) + ":" + p2(lmt.getUTCMinutes()) + ":" + p2(lmt.getUTCSeconds());
+    const nd = noonDate(now), s = solar(nd);
+    document.getElementById("noon").textContent = clockIn(nd, "Europe/Rome", true);
+    document.getElementById("noonsub").textContent = "Equazione del tempo: " + (s.eot >= 0 ? "+" : "−") + fmt(Math.abs(s.eot), 1) + " min • Sole a " + fmt(90 - Math.abs(LAT0 - s.decl), 1) + "° d'altezza";
+    const sn = solar(now), lonS = ((-15 * (now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600 - 12) - sn.eot / 4 + 540) % 360 + 360) % 360 - 180;
+    document.getElementById("sunnow").textContent = fmt(Math.abs(lonS), 1) + "° " + (lonS >= 0 ? "E" : "O");
+    document.getElementById("sunsub").textContent = "Il Sole è allo zenit a " + fmt(Math.abs(sn.decl), 1) + "° " + (sn.decl >= 0 ? "N" : "S") + ", longitudine " + (lonS >= 0 ? "E" : "O") + " (a " + fmt(Math.abs(lonS - LON0), 1) + "° da α)";
+}
+/* ---------- equazione del tempo ---------- */
+function drawEot() {
+    const cv = document.getElementById("eot"), c = cv.getContext("2d"), W = cv.width, H = cv.height, pad = 58;
+    c.clearRect(0, 0, W, H);
+    const y = new Date().getUTCFullYear(), val = n => { const g = 2 * Math.PI / 365 * (n - 1); return 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g)); };
+    const X = n => pad + (n - 1) / 364 * (W - 2 * pad), Y = v => H / 2 - v / 20 * (H / 2 - 24);
+    c.strokeStyle = "rgba(255,255,255,.12)"; c.fillStyle = "#9aa6d6"; c.font = "11px Segoe UI"; c.textAlign = "right";
+    for (let v = -15; v <= 15; v += 5) { c.beginPath(); c.moveTo(pad, Y(v)); c.lineTo(W - pad, Y(v)); c.stroke(); c.fillText((v > 0 ? "+" : "") + v + " min", pad - 4, Y(v) + 4); }
+    c.textAlign = "center"; MESI.forEach((m, i) => { const n = Math.round(1 + i * 30.42); c.fillText(m.slice(0, 3), X(n + 15), H - 6); });
+    c.strokeStyle = "#ff9f43"; c.lineWidth = 2.5; c.beginPath(); for (let n = 1; n <= 365; n++) { n === 1 ? c.moveTo(X(n), Y(val(n))) : c.lineTo(X(n), Y(val(n))); } c.stroke();
+    const t = dayOfYear(new Date()); c.fillStyle = "#4cc9f0"; c.beginPath(); c.arc(X(t), Y(val(t)), 6, 0, 7); c.fill();
+    c.fillStyle = "#fff"; c.textAlign = X(t) > W / 2 ? "right" : "left"; c.fillText("oggi: " + (val(t) >= 0 ? "+" : "−") + fmt(Math.abs(val(t)), 1) + " min", X(t) + (X(t) > W / 2 ? -10 : 10), Y(val(t)) - 10);
+    document.getElementById("eottxt").innerHTML = "Valori estremi: circa <b>+16,4 min</b> intorno al 3 novembre e <b>−14,3 min</b> intorno all'11 febbraio; la curva si annulla quattro volte all'anno (circa 15 aprile, 13 giugno, 1° settembre e 25 dicembre), quando il tempo solare vero coincide con quello medio.";
+}
+/* ---------- Eratostene ---------- */
+function setupErat() {
+    const opts = CITIES.filter(c => !c.pole).map(c => '<option value="' + c.n + '">' + c.n + " (" + fmt(c.lat, 2) + "°)</option>").join("");
+    const a = document.getElementById("ea"), b = document.getElementById("eb"); a.innerHTML = opts; b.innerHTML = opts; a.value = "Catania"; b.value = "Praga";
+    const run = () => {
+        const A = CITIES.find(c => c.n === a.value), B = CITIES.find(c => c.n === b.value), s = solar(noonDate(new Date()));
+        const zA = A.lat - s.decl, zB = B.lat - s.decl, dz = Math.abs(zA - zB);
+        const f1 = A.lat * RAD, f2 = B.lat * RAD, dl = (B.lon - A.lon) * RAD;
+        const h = Math.sin((f2 - f1) / 2) ** 2 + Math.cos(f1) * Math.cos(f2) * Math.sin(dl / 2) ** 2, dist = 2 * 6371.0088 * Math.asin(Math.sqrt(h));
+        const dir = z => (z > 0 ? "a Sud dello zenit" : "a Nord dello zenit");
+        const buio = Math.abs(zA) >= 90 ? A.n : (Math.abs(zB) >= 90 ? B.n : null);
+        document.getElementById("eres").innerHTML = A.lat === B.lat ? "Scegli due località a latitudini diverse." : (buio ? "A " + buio + " oggi il Sole a mezzogiorno non è sopra l'orizzonte (notte polare): la misura non è possibile. Scegli un'altra località." : "") +
+            "A mezzogiorno di oggi (declinazione del Sole: " + fmt(s.decl, 2) + "°): <br>• a <b>" + A.n + "</b> il Sole è a " + fmt(Math.abs(zA), 1) + "° dallo zenit, " + dir(zA) + ";<br>• a <b>" + B.n + "</b> è a " + fmt(Math.abs(zB), 1) + "° dallo zenit, " + dir(zB) + ".<br>Differenza fra le due inclinazioni dei raggi: <b>" + fmt(dz, 2) + "°</b>. Distanza tra le due città: <b>" + fmt(dist, 0) + " km</b>.<br>Circonferenza stimata = 360° ÷ " + fmt(dz, 2) + "° × " + fmt(dist, 0) + " km = <b>" + fmt(360 / dz * dist, 0) + " km</b> (valore reale lungo un meridiano: 40.008 km).";
+    };
+    a.onchange = run; b.onchange = run; run();
+}
+/* ---------- carta ---------- */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let LAND = null, view = "globe", prog = CITIES.length, playing = false, showAll = true, nightOn = true, simNoon = false, last = 0, lastIdx = -1, pulse = 0, sel = null;
+const N = CITIES.length;
+function resize() { const w = document.getElementById("stage").clientWidth; cv.width = Math.round(w * (window.devicePixelRatio || 1)); cv.height = Math.round(w * 0.82 * (window.devicePixelRatio || 1)); cv.style.height = Math.round(w * 0.82) + "px"; }
+function simDate() { if (!simNoon) return new Date(); return noonDate(new Date()); }
+function subsolar(date) { const s = solar(date), h = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600, lon = ((-15 * (h - 12) - s.eot / 4 + 540) % 360 + 360) % 360 - 180; return [lon, s.decl]; }
+function curLat() { if (prog >= N - 1) return CITIES[N - 1].lat; const i = Math.floor(prog), f = prog - i, e = f * f * (3 - 2 * f); return CITIES[i].lat + (CITIES[i + 1].lat - CITIES[i].lat) * e; }
+function makeProj(w, h) {
+    if (typeof d3 === "undefined") return null;
+    if (view === "globe") { const R = Math.min(w, h) * 0.47, clat = showAll ? 6 : curLat() * 0.9; return d3.geoOrthographic().rotate([-LON0, -clat, 0]).scale(R).translate([w / 2, h / 2]).clipAngle(90).precision(0.4); }
+    const Z = showAll ? 1.6 : 3.0, clat = showAll ? 0 : Math.max(-70, Math.min(72, curLat()));
+    return d3.geoEquirectangular().scale(w / (2 * Math.PI) * Z).center([LON0, clat]).translate([w / 2, h / 2]).precision(0.4);
+}
+function draw() {
+    const w = cv.width, h = cv.height, dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+    const proj = makeProj(w, h);
+    if (!proj) { ctx.fillStyle = "#9aa6d6"; ctx.font = (14 * dpr) + "px Segoe UI"; ctx.textAlign = "center"; ctx.fillText("Libreria cartografica non disponibile: controlla la connessione a internet.", w / 2, h / 2); return; }
+    const path = d3.geoPath(proj, ctx), lat = curLat(), sd = simDate();
+    ctx.lineJoin = "round";
+    // oceano
+    const gr = ctx.createRadialGradient(w / 2, h * 0.4, 10, w / 2, h / 2, Math.max(w, h) * 0.65); gr.addColorStop(0, "#14386b"); gr.addColorStop(1, "#071530"); ctx.fillStyle = gr;
+    if (view === "globe") { ctx.beginPath(); path({ type: "Sphere" }); ctx.fill(); } else { ctx.fillRect(0, 0, w, h); }
+    // reticolo
+    ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = "rgba(160,190,255,.16)"; ctx.lineWidth = dpr * 0.6; ctx.stroke();
+    // terre
+    if (LAND) { ctx.beginPath(); path(LAND); ctx.fillStyle = "#2f6f58"; ctx.fill(); ctx.strokeStyle = "rgba(220,255,235,.45)"; ctx.lineWidth = dpr * 0.5; ctx.stroke(); }
+    // notte
+    if (nightOn) { const ss = subsolar(sd), anti = [((ss[0] + 180 + 540) % 360) - 180, -ss[1]]; ctx.beginPath(); path(d3.geoCircle().center(anti).radius(90)()); ctx.fillStyle = "rgba(2,4,20,.52)"; ctx.fill(); const p = proj(ss); if (p && (view !== "globe" || d3.geoDistance(ss, proj.invert([w / 2, h / 2])) < Math.PI / 2)) { ctx.beginPath(); ctx.arc(p[0], p[1], 7 * dpr, 0, 7); ctx.fillStyle = "#ffe066"; ctx.shadowColor = "#ffd43b"; ctx.shadowBlur = 18 * dpr; ctx.fill(); ctx.shadowBlur = 0; } }
+    // meridiano: parte non percorsa e percorsa
+    const full = { type: "LineString", coordinates: d3.range(-90, 91, 2).map(l => [LON0, l]) };
+    ctx.beginPath(); path(full); ctx.strokeStyle = "rgba(255,159,67,.35)"; ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([5 * dpr, 5 * dpr]); ctx.stroke(); ctx.setLineDash([]);
+    const done = { type: "LineString", coordinates: d3.range(-90, lat, 1).map(l => [LON0, l]).concat([[LON0, lat]]) };
+    ctx.beginPath(); path(done); ctx.strokeStyle = "#ff9f43"; ctx.lineWidth = 3 * dpr; ctx.shadowColor = "#ff9f43"; ctx.shadowBlur = 12 * dpr; ctx.stroke(); ctx.shadowBlur = 0;
+    // linea di scansione sulla carta piana
+    if (view === "flat" && !showAll) { const a = proj([-180, lat]), b = proj([180, lat]); if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.strokeStyle = "rgba(255,210,122,.45)"; ctx.lineWidth = dpr; ctx.stroke(); } }
+    // città
+    const center = view === "globe" ? proj.invert([w / 2, h / 2]) : null;
+    const lim = showAll ? N : Math.floor(prog) + 1, labelFrom = Math.max(0, lim - 4), vis = [];
+    for (let i = 0; i < Math.min(lim, N); i++) {
+        const c = CITIES[i], p = proj([c.lon, c.lat]); if (!p) continue;
+        if (center && d3.geoDistance([c.lon, c.lat], center) > Math.PI / 2 - 0.02) continue;
+        if (p[0] < 0 || p[0] > w || p[1] < 0 || p[1] > h) continue;
+        vis.push({ i, c, p });
+    }
+    vis.forEach(({ i, c, p }) => {
+        const cur = (!showAll && i === Math.floor(prog)) || (sel === i);
+        ctx.beginPath(); ctx.arc(p[0], p[1], (c.pole ? 5 : (c.ref ? 5.5 : 3.6)) * dpr * (view === "flat" ? 0.9 : 1), 0, 7);
+        ctx.fillStyle = c.pole ? "#ffffff" : (c.ref ? "#ff4d4d" : "#ffd27a"); ctx.shadowColor = "#ffb347"; ctx.shadowBlur = (cur ? 16 : 6) * dpr; ctx.fill(); ctx.shadowBlur = 0;
+        if (cur && !showAll) { const t = pulse % 1; ctx.beginPath(); ctx.arc(p[0], p[1], (6 + t * 20) * dpr, 0, 7); ctx.strokeStyle = "rgba(255,210,122," + (0.8 * (1 - t)) + ")"; ctx.lineWidth = 2 * dpr; ctx.stroke(); }
+    });
+    const labels = [], imp = v => v.c.ref || v.c.pole || sel === v.i || (!showAll && v.i >= labelFrom);
+    const order = vis.filter(imp).concat(vis.filter(v => !imp(v)));
+    ctx.font = (11 * dpr) + "px Segoe UI"; ctx.textAlign = "left";
+    order.forEach(v => {
+        const p = v.p, first = imp(v);
+        if (!first && !showAll) return;
+        if (!first && !labels.every(q => Math.abs(q[1] - p[1]) > 15 * dpr || Math.abs(q[0] - p[0]) > 120 * dpr)) return;
+        if (first && !labels.every(q => Math.abs(q[1] - p[1]) > 11 * dpr || Math.abs(q[0] - p[0]) > 120 * dpr) && !(v.c.ref || v.c.pole || sel === v.i)) return;
+        ctx.fillStyle = "#fff"; ctx.shadowColor = "#000"; ctx.shadowBlur = 4 * dpr; ctx.fillText(v.c.n.replace(/ \(.*/, ""), p[0] + 8 * dpr, p[1] + 4 * dpr); ctx.shadowBlur = 0; labels.push(p);
+    });
+    document.getElementById("hud").innerHTML = (showAll ? "<b>Meridiano α</b> • 14,85° E" : "Latitudine <b>" + fmt(lat, 1) + "°</b> " + (lat < 0 ? "S" : "N") + " • località trovate: <b>" + Math.min(N, Math.floor(prog) + 1) + "</b> su " + N);
+}
+function detail(i) {
+    const c = CITIES[i], dl = c.lon - LON0, s = solar(noonDate(new Date())), nd = noonDate(new Date());
+    document.getElementById("detail").innerHTML = '<h3>' + c.n + '</h3><div class="k">' + c.c + " • " + fmt(Math.abs(c.lat), 2) + "° " + (c.lat < 0 ? "S" : "N") + (c.pole ? "" : ", " + fmt(c.lon, 2) + "° E") + '</div><p>' + c.note + '</p>' +
+        (c.pole ? "" : "<p><b>Distanza dal meridiano α:</b> " + (minDistKm(c.lat, dl) < 1 ? "meno di 1 km" : fmt(minDistKm(c.lat, dl), 0) + " km") + (c.ref ? "" : " (" + (dl > 0 ? "a est" : "a ovest") + ")") + "<br><b>Mezzogiorno solare:</b> " + (c.ref ? "riferimento" : diffText(dl).toLowerCase() + " di San Giorgio") + "<br><b>Sole a mezzogiorno oggi:</b> " + altText(c.lat, s.decl) + "<br><b>Orologio locale a quell'istante:</b> " + clockIn(nd, c.tz) + " (" + offsetIn(nd, c.tz) + ")</p>");
+}
+function buildList() {
+    document.getElementById("list").innerHTML = CITIES.map((c, i) => '<div data-i="' + i + '"><i>' + (i + 1) + '</i><span>' + c.n + '</span><em>' + fmt(Math.abs(c.lat), 1) + "°" + (c.lat < 0 ? "S" : "N") + "</em></div>").join("");
+    document.querySelectorAll("#list div").forEach(el => el.onclick = () => { sel = +el.dataset.i; detail(sel); markList(); if (!playing) draw(); });
+}
+function markList() {
+    const cur = showAll ? (sel === null ? -1 : sel) : Math.min(N - 1, Math.floor(prog));
+    document.querySelectorAll("#list div").forEach((el, i) => { el.classList.toggle("hid", !showAll && i > Math.floor(prog)); el.classList.toggle("cur", i === cur); });
+    const el = document.querySelector('#list div[data-i="' + cur + '"]'), box = document.getElementById("list"); if (el) box.scrollTop = Math.max(0, el.offsetTop - box.clientHeight / 2 + 12);
+}
+function setButtons() { document.getElementById("btn-pause").disabled = !playing && prog >= N; document.getElementById("btn-pause").textContent = playing ? "⏸ Pausa" : (prog > 0 && prog < N ? "▶ Riprendi" : "⏸ Pausa"); }
+function frame(ts) {
+    const dt = Math.min(0.1, (ts - last) / 1000); last = ts; pulse += dt * 1.2;
+    if (playing) {
+        prog += dt * parseFloat(document.getElementById("speed").value) * 1.1;
+        if (prog >= N - 1) { prog = N; playing = false; showAll = false; setButtons(); }
+        const idx = Math.min(N - 1, Math.floor(prog)); if (idx !== lastIdx) { lastIdx = idx; sel = null; detail(idx); markList(); }
+    }
+    draw(); requestAnimationFrame(frame);
+}
+function startTrip() { showAll = false; prog = 0; lastIdx = -1; sel = null; playing = true; detail(0); markList(); setButtons(); }
+function setView(v) { view = v; document.getElementById("v-globe").classList.toggle("on", v === "globe"); document.getElementById("v-flat").classList.toggle("on", v === "flat"); }
+function loadLand() {
+    const st = document.getElementById("status");
+    if (typeof d3 === "undefined" || typeof topojson === "undefined") { st.textContent = "Librerie cartografiche non caricate (serve internet)."; return; }
+    st.textContent = "Carico i continenti…";
+    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").then(r => r.json()).then(t => { LAND = topojson.feature(t, t.objects.land); st.textContent = ""; }).catch(() => { st.textContent = "Impossibile caricare i continenti: viene mostrato solo il reticolo."; });
+}
+(function init() {
+    document.getElementById("ncity").textContent = CITIES.length;
+    const gs = ["all"].concat(Array.from(new Set(CITIES.map(c => c.g)))); document.getElementById("grp").innerHTML = gs.map(g => '<option value="' + g + '">' + (g === "all" ? "Tutte le zone" : g) + "</option>").join("");
+    ["q", "grp", "srt"].forEach(id => { const e = document.getElementById(id); e.oninput = tabRows; e.onchange = tabRows; });
+    tabRows(); buildList(); setupErat(); drawEot(); updateClocks(); setInterval(updateClocks, 1000);
+    const ref = CITIES.findIndex(c => c.ref); detail(ref); sel = ref; markList();
+    document.getElementById("btn-go").onclick = startTrip;
+    document.getElementById("btn-pause").onclick = () => { if (prog >= N) return; playing = !playing; setButtons(); };
+    document.getElementById("btn-all").onclick = () => { playing = false; showAll = true; prog = N; sel = ref; detail(ref); markList(); setButtons(); };
+    document.getElementById("v-globe").onclick = () => setView("globe"); document.getElementById("v-flat").onclick = () => setView("flat");
+    document.getElementById("chk-night").onchange = e => { nightOn = e.target.checked; };
+    document.getElementById("btn-noon").onclick = function () { simNoon = !simNoon; this.classList.toggle("on", simNoon); this.textContent = simNoon ? "☀️ Torna all'ora reale" : "☀️ Sole sul meridiano α"; };
+    window.addEventListener("resize", resize); resize(); loadLand(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
