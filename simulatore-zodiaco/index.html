@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progetto Costellazioni Zodiacali - San Giorgio del Sannio</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0b0f19;color:#e2e8f0;margin:0;padding:18px}
+.container{max-width:1240px;margin:0 auto}
+header{text-align:center;padding:14px 0;border-bottom:2px solid #1e293b;margin-bottom:16px}
+h1{color:#38bdf8;margin:0 0 5px;font-size:clamp(1.5rem,4vw,2.2rem);text-shadow:0 0 10px rgba(56,189,248,.3)}
+p.subtitle{color:#94a3b8;font-size:.95rem;margin:4px 0}
+.controls{background:#1e293b;padding:14px;border-radius:8px;margin-bottom:14px;display:flex;gap:14px 20px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cg{display:flex;align-items:center;gap:7px}
+label{font-weight:bold;color:#cbd5e1;font-size:.82rem}
+input,select,button{background:#0f172a;color:#fff;border:1px solid #475569;padding:7px 11px;border-radius:5px;font-size:.88rem;font-family:inherit}
+button{cursor:pointer;background:#0284c7;border:none;font-weight:bold}
+button:hover{background:#0369a1}
+button.stop{background:#b91c1c}
+button.alt{background:#334155}
+.chk{display:flex;gap:5px;align-items:center;font-weight:normal;color:#cbd5e1;font-size:.82rem;cursor:pointer}
+.chk input{padding:0}
+.sky-wrapper{position:relative;border:2px solid #334155;border-radius:12px;overflow:hidden;margin-bottom:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#skyCanvas{width:100%;display:block}
+#status{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:#111827;border:1px solid #1e293b;border-radius:8px;padding:10px 13px}
+.tile b{display:block;font-size:.68rem;letter-spacing:1px;text-transform:uppercase;color:#64748b;margin-bottom:2px}
+.tile span{font-size:1.05rem;font-weight:600;color:#fff}
+.tile small{display:block;color:#94a3b8;font-size:.76rem}
+.panel{background:#111827;border:1px solid #1e293b;border-radius:10px;padding:20px 24px;margin:16px 0}
+h2{color:#f43f5e;font-size:1.15rem;margin:0 0 10px;border-left:4px solid #f43f5e;padding-left:9px}
+h2.g{color:#10b981;border-left-color:#10b981}
+h3{color:#fbbf24;font-size:.98rem;margin:16px 0 4px}
+.panel p,.panel li{line-height:1.65;color:#cbd5e1;font-size:.94rem}
+.panel ul,.panel ol{padding-left:22px}
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:760px}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid #1e293b;vertical-align:top}
+th{background:#1e293b;color:#38bdf8;white-space:nowrap}
+tr:hover td{background:#1a2234}
+.box{background:rgba(56,189,248,.08);border-left:4px solid #38bdf8;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+#nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+#nav a{color:#7dd3fc;border:1px solid #1e293b;border-radius:999px;padding:5px 13px;font-size:.8rem;text-decoration:none}
+.vis-ok{color:#34d399}.vis-low{color:#fbbf24}.vis-no{color:#64748b}
+.formula{display:block;text-align:center;font-family:'Times New Roman',serif;font-style:italic;color:#38bdf8;margin:8px 0}
+.info-footer{text-align:center;color:#64748b;font-size:.85rem;margin-top:26px;border-top:1px solid #1e293b;padding-top:14px}
+a.inline{color:#38bdf8}
+@media(max-width:700px){.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <h1>Simulatore Stellare dello Zodiaco</h1>
+ <p class="subtitle">Calibrato per <strong>San Giorgio del Sannio (BN)</strong> • 41,07° N, 14,85° E • Scegli data e ora: il cielo si muove con te (in estate, prima delle 22 il cielo è ancora chiaro). Vedi anche <a class="inline" href="../cielo-reale-zodiaco/">Il Cielo Reale e lo Zodiaco</a>.</p>
+</header>
+
+<div class="controls">
+ <div class="cg"><label for="dateSelect">Data</label><input type="date" id="dateSelect" value="2026-07-04"></div>
+ <div class="cg"><label for="timeSelect">Ora locale</label><input type="time" id="timeSelect" value="22:30"></div>
+ <div class="cg"><label for="periodSelect">Giorni 1 e 15</label><select id="periodSelect"></select></div>
+ <div class="cg"><label for="viewSelect">Guardo verso</label><select id="viewSelect"><option value="180">Sud</option><option value="135">Sud-Est</option><option value="225">Sud-Ovest</option><option value="90">Est</option><option value="270">Ovest</option><option value="0">Nord</option></select></div>
+ <div class="cg"><button id="btnDays">▶ Scorri i giorni dell'anno</button><button id="btnHours" class="alt">▶ Scorri le ore</button><button id="btnNow" class="alt">Adesso</button><button id="btnReset" class="alt">Reset</button></div>
+ <div class="cg"><label class="chk"><input type="checkbox" id="cFig" checked> Figure</label><label class="chk"><input type="checkbox" id="cNames" checked> Nomi</label><label class="chk"><input type="checkbox" id="cStars" checked> Nomi stelle</label><label class="chk"><input type="checkbox" id="cEq" checked> Equatore</label><label class="chk"><input type="checkbox" id="cEcl" checked> Eclittica</label><label class="chk"><input type="checkbox" id="cGrid" checked> Griglia</label><label class="chk"><input type="checkbox" id="cDeep" checked> Ammassi</label></div>
+</div>
+
+<div class="sky-wrapper"><canvas id="skyCanvas"></canvas></div>
+<div id="status"></div>
+
+<nav id="nav"><a href="#t-sera">Cosa vedi adesso</a><a href="#t-cost">Le 13 costellazioni</a><a href="#t-sole">Il Sole nello zodiaco</a><a href="#g-13">Perché 13</a><a href="#g-ecl">Eclittica</a><a href="#g-prec">Precessione e punto γ</a><a href="#g-anno">Perché il cielo cambia</a><a href="#g-oss">Osservare</a><a href="#g-faq">Domande</a></nav>
+
+<div class="panel" id="t-sera"><h2 class="g">Cosa vedi adesso (stella guida di ogni costellazione)</h2>
+ <div class="twrap"><table><thead><tr><th>Costellazione</th><th>Stella guida</th><th>Altezza</th><th>Direzione</th><th>Distanza dal Sole</th><th>Come si vede</th></tr></thead><tbody id="tSera"></tbody></table></div>
+</div>
+
+<div class="panel" id="t-cost"><h2>Le 13 costellazioni zodiacali</h2>
+ <div class="twrap"><table><thead><tr><th>Costellazione</th><th>Stella principale</th><th>Magn.</th><th>Area (gradi²)</th><th>Culmina all'ora scelta il</th><th>Oggetti del cielo profondo</th><th>Confinanti non zodiacali</th><th>Mito</th></tr></thead><tbody id="tCost"></tbody></table></div>
+ <p style="font-size:.82rem;color:#94a3b8">«Culmina all'ora scelta il…»: giorno dell'anno selezionato in cui la stella principale passa a Sud, all'ora indicata nel campo Ora locale (le date cambiano con l'ora legale). Le aree sono quelle ufficiali dell'Unione Astronomica Internazionale (UAI).</p>
+</div>
+
+<div class="panel" id="t-sole"><h2>Il Sole attraversa 13 costellazioni, per tempi molto diversi (anno <span id="yrSole"></span>)</h2>
+ <div class="twrap"><table><thead><tr><th>Costellazione</th><th>Il Sole vi transita</th><th>Giorni</th><th>Segno astrologico (date convenzionali)</th></tr></thead><tbody id="tSole"></tbody></table></div>
+ <p style="font-size:.82rem;color:#94a3b8">Le date (ora universale, con l'incertezza di un giorno) sono calcolate dalla longitudine eclittica del Sole rispetto ai confini ufficiali della UAI. I segni astrologici, invece, sono dodici archi di 30° contati dall'equinozio di primavera: restano agganciati alle stagioni, non alle stelle.</p>
+</div>
+
+<div class="panel" id="g-13"><h2 class="g">Perché le costellazioni zodiacali sono 13 e non 12</h2>
+ <ul>
+  <li><b>La fascia dello zodiaco</b> è la striscia di cielo, larga circa 16-18° (8-9° per parte), centrata sull'<b>eclittica</b>, entro cui si muovono il Sole, la Luna e i pianeti visibili a occhio nudo. L'idea risale ai Babilonesi (V secolo a.C.), che la divisero in 12 parti uguali di 30° per avere 12 segni, come i 12 mesi.</li>
+  <li><b>Le costellazioni vere non sono uguali</b>: nel 1930 l'Unione Astronomica Internazionale fissò i loro confini ufficiali. L'eclittica attraversa <b>13</b> costellazioni, perché passa anche per una parte di <b>Ofiuco</b>, dal 29 novembre al 17 dicembre circa.</li>
+  <li><b>Le lunghezze sono molto diverse</b>: il Sole resta nella Vergine per circa 45 giorni, nello Scorpione solo per 7 (dal 23 al 29 novembre). Nei segni, invece, ogni mese ha la sua durata più o meno uguale.</li>
+  <li><b>Segni e costellazioni oggi non coincidono</b>: duemila anni fa il segno dell'Ariete (dal 21 marzo) coincideva con la costellazione dell'Ariete; oggi, per la precessione, il Sole il 21 marzo è nei Pesci e i due sistemi differiscono di circa un segno (circa 24°).</li>
+  <li><b>L'astrologia</b> usa i segni (un sistema di coordinate), l'<b>astronomia</b> le costellazioni (regioni di cielo). Sono due cose diverse: la prima non è una scienza.</li></ul>
+</div>
+
+<div class="panel" id="g-ecl"><h2>L'eclittica e l'equatore celeste</h2>
+ <ul>
+  <li><b>L'eclittica</b> (linea rosa) è il percorso annuale apparente del Sole fra le stelle: è il piano dell'orbita terrestre proiettato nel cielo. È inclinata di <b>23,44°</b> rispetto all'equatore celeste (la proiezione dell'equatore terrestre, in verde): è la stessa inclinazione dell'asse terrestre, e ne dipendono le stagioni.</li>
+  <li><b>I due cerchi si incrociano in due punti</b>: gli equinozi. Il <b>punto γ</b> (equinozio di primavera, ♈) è il punto in cui il Sole passa dall'emisfero australe a quello boreale il 20-21 marzo; l'equinozio di autunno è dal lato opposto, nella Vergine.</li>
+  <li><b>Il Sole al solstizio</b> raggiunge la massima declinazione (+23,44°, Gemelli-Toro, il 21 giugno) o la minima (−23,44°, Sagittario-Ofiuco, il 21 dicembre).</li>
+  <li><b>Perché Luna e pianeti sono sull'eclittica</b>: i piani delle loro orbite sono vicini a quello terrestre. La Luna si scosta fino a 5,1°, Mercurio fino a 7°, Venere 3,4°, Marte 1,9°; Plutone, fino a 17°, è fuori dalla fascia. Nel simulatore, se vedi un pianeta brillante, lo troverai vicino alla linea rosa.</li>
+  <li><b>Le altezze a San Giorgio del Sannio</b>: l'equatore celeste passa al meridiano a 48,9° d'altezza (90° − 41,07°). L'eclittica culmina a 72,4° quando il Sole è nei Gemelli (solstizio d'estate: 48,9° + 23,4°) e a soli 25,5° quando è nel Sagittario (solstizio d'inverno: 48,9° − 23,4°): per questo il Sole estivo è alto e quello invernale basso.</li></ul>
+ <span class="formula">sin δ = sin β · cos ε + cos β · sin ε · sin λ</span>
+ <p style="font-size:.85rem;color:#94a3b8">Dalla longitudine eclittica λ e dalla latitudine β (nulla sull'eclittica) si passa alla declinazione δ con l'obliquità ε = 23,44°. Il programma disegna l'eclittica con questa formula.</p>
+</div>
+
+<div class="panel" id="g-prec"><h2 class="g">Precessione e punto γ</h2>
+ <ul>
+  <li><b>L'asse terrestre non punta sempre allo stesso punto</b>: come una trottola, descrive un cono in circa <b>25.772 anni</b>. L'equinozio si sposta di <b>50,29 secondi d'arco all'anno</b>, circa 1° ogni 72 anni, in verso opposto al moto del Sole.</li>
+  <li><b>Il punto γ si sposta fra le stelle</b>: ai tempi di Ipparco (II secolo a.C.) l'equinozio di primavera era nella costellazione dell'Ariete, da cui il nome «punto dell'Ariete» e il simbolo ♈. Dal 68 a.C. circa è nei Pesci e, per la precessione, entrerà nell'Acquario intorno all'anno 2600: l'«era dell'Acquario» in senso astronomico comincerà fra circa 600 anni.</li>
+  <li><b>Le coordinate vanno riferite a un'epoca</b>: per questo gli atlanti usano «J2000» e il simulatore corregge le posizioni delle stelle dal 2000 alla data scelta (circa 0,36° nel 2026).</li>
+  <li><b>La Stella Polare cambia</b>: oggi è Polaris, mentre 4.800 anni fa era Thuban (nel Drago) e fra circa 12.000 anni sarà Vega.</li>
+  <li>Nel simulatore il punto γ si muove ogni sera di 1° verso Ovest alla stessa ora a causa della rivoluzione terrestre (vedi sotto); la precessione, invece, lo sposta di meno di 1/70° all'anno.</li></ul>
+</div>
+
+<div class="panel" id="g-anno"><h2>Perché alla stessa ora il cielo cambia durante l'anno</h2>
+ <ul>
+  <li>La Terra ruota rispetto alle stelle in <b>23 h 56 min 4 s</b> (giorno siderale), cioè 3 min 56 s <i>prima</i> del giorno solare di 24 ore, perché intanto si sposta di 1° lungo l'orbita.</li>
+  <li>Quindi ogni sera le stelle sorgono e culminano <b>circa 4 minuti prima</b> (1° più a Ovest alla stessa ora): 2 ore in più ogni mese, 12 ore in sei mesi. Per questo alle 21:00 di gennaio si vede il Toro in alto, e a luglio lo Scorpione e il Sagittario in basso a Sud.</li>
+  <li>L'ora legale sposta il cielo di 15° (un'ora) verso Est rispetto all'ora solare, a parità di ora sull'orologio: nel simulatore è inclusa (il cambio avviene l'ultima domenica di marzo e di ottobre).</li>
+  <li><b>Il tempo siderale locale</b> (LST) è l'ascensione retta delle stelle che culminano in quell'istante: si ricava dal tempo universale e dalla longitudine.</li></ul>
+ <span class="formula">LST = GMST + λ<sub>E</sub> / 15, &nbsp; GMST = 280,4606° + 360,9856474° · (JD − 2451545)</span>
+ <span class="formula">sin h = sin δ · sin φ + cos δ · cos φ · cos H, &nbsp; H = LST − α</span>
+ <p style="font-size:.85rem;color:#94a3b8">h = altezza sull'orizzonte, φ = latitudine (41,07° N), H = angolo orario, α e δ = ascensione retta e declinazione della stella. Il programma le usa per ogni stella della carta.</p>
+</div>
+
+<div class="panel" id="g-oss"><h2 class="g">Osservare lo zodiaco da San Giorgio del Sannio</h2>
+ <ul>
+  <li><b>Inverno</b> (alle 21:00): Ariete, Toro e Gemelli alti a Sud; il Cancro (con il Presepe M44) sorge a Est. Le Pleiadi sono a occhio nudo un gruppetto di sei-sette stelle.</li>
+  <li><b>Primavera</b>: Cancro, Leone e, più tardi, Vergine con Spica. È la stagione delle galassie nella Vergine e nel Leone (M65, M66, M95, M96, M105).</li>
+  <li><b>Estate</b>: Bilancia, Scorpione, Ofiuco e Sagittario. Le costellazioni più meridionali sono basse: Antares culmina a soli 22,5° e Kaus Australis a 14,6°. Serve un orizzonte sgombro; con il binocolo si trovano M6, M7, M8, M22 e M4.</li>
+  <li><b>Autunno</b>: Capricorno, Acquario e Pesci, deboli e senza stelle luminose: servono un cielo buio e una carta.</li>
+  <li><b>Con un telescopio come il Skywatcher 130/900</b>: M44 e M45 in campo largo, M35 (Gemelli), M22 e M8 (Sagittario), M4 (Scorpione), M2 (Acquario), M104 (Vergine), M65 e M66 (Leone).</li>
+  <li>Per ritrovare il Sole nello zodiaco basta guardare la tabella sopra: ad esempio il 4 luglio il Sole è nei Gemelli, e il 4 dicembre nell'Ofiuco.</li></ul>
+</div>
+
+<div class="panel" id="g-faq"><h2>Domande frequenti</h2>
+ <h3>Perché il mio segno non coincide con la costellazione in cui era il Sole alla mia nascita?</h3><p>Per la precessione degli equinozi: i segni sono contati dall'equinozio di primavera di oggi, le costellazioni sono gruppi di stelle fisse. La differenza è oggi di circa 24° (quasi un mese).</p>
+ <h3>L'Ofiuco è un «nuovo» segno?</h3><p>No: l'Ofiuco è una costellazione antica (Tolomeo la elencò nel II secolo d.C.). È sempre stata attraversata dall'eclittica, anche se non è mai stata un segno astrologico.</p>
+ <h3>Si vedono le costellazioni in cui si trova il Sole?</h3><p>No: sono nel cielo di giorno, mescolate alla luce del Sole; si vedono di notte solo quelle dal lato opposto. Per vedere una costellazione conviene attendere 1-2 mesi dopo il passaggio del Sole.</p>
+ <h3>Quanto sono precise le posizioni del simulatore?</h3><p>Le stelle sono posizionate con l'errore di qualche minuto d'arco; l'altezza è calcolata senza correggere la rifrazione atmosferica (circa 0,5° a livello dell'orizzonte).</p>
+</div>
+
+<div class="info-footer">Realizzato con l'I.A. su progetto di dr. Idolo Tedesco (idolo1958 Instagram)</div>
+</div>
+
+<script>
+const CON = [{"n": "Ariete", "lat": "Aries", "guide": 0, "area": 441, "mito": "Il montone dal vello d'oro che portò in salvo Frisso ed Elle: il vello fu poi cercato dagli Argonauti.", "stars": [["Hamal", 2.119, 23.4624, 2.0], ["Sheratan", 1.9109, 20.8081, 2.6], ["Mesarthim", 1.8922, 19.2939, 3.9], ["41 Arietis", 2.8449, 27.2601, 3.6]], "lines": [[3, 0, 1, 2]], "vic": "Triangolo, Perseo, Pesci, Balena", "mess": "Nessun oggetto Messier (NGC 772, galassia)", "nome_stella": "Hamal (α Ari)", "mag": 2.0}, {"n": "Toro", "lat": "Taurus", "guide": 0, "area": 797, "mito": "Zeus trasformato in toro per rapire Europa; porta il Toro anche i due più famosi ammassi aperti del cielo.", "stars": [["Aldebaran", 4.5987, 16.5093, 0.85], ["Elnath", 5.4382, 28.6075, 1.65], ["Tianguan (ζ Tau)", 5.6275, 21.1425, 3.0], ["Alcyone (Pleiadi)", 3.7914, 24.1051, 2.9], ["γ Tauri", 4.3299, 15.6276, 3.65], ["δ¹ Tauri", 4.3825, 17.5425, 3.8], ["Ain (ε Tau)", 4.477, 19.1804, 3.5], ["θ² Tauri", 4.4775, 15.8709, 3.4], ["λ Tauri", 4.0112, 12.4903, 3.5], ["ο Tauri", 3.4139, 9.0289, 3.6]], "lines": [[1, 6, 5, 4, 8, 9], [4, 7, 0, 2]], "vic": "Orione, Auriga, Perseo, Eridano, Balena", "mess": "M1 (Nebulosa del Granchio), M45 (Pleiadi)", "nome_stella": "Aldebaran (α Tau)", "mag": 0.85}, {"n": "Gemelli", "lat": "Gemini", "guide": 1, "area": 514, "mito": "Castore e Polluce, i Dioscuri: fratelli inseparabili, uno mortale e l'altro immortale; protettori dei marinai.", "stars": [["Castore", 7.5767, 31.8883, 1.58], ["Polluce", 7.7553, 28.0262, 1.14], ["Alhena", 6.6285, 16.3993, 1.9], ["Mebsuta", 6.7322, 25.1311, 3.0], ["Tejat", 6.3827, 22.5136, 2.9], ["Propus", 6.2479, 22.5068, 3.3], ["Wasat", 7.3353, 21.9823, 3.5], ["Mekbuda", 7.0685, 20.5703, 3.8]], "lines": [[0, 3, 4, 5], [1, 6, 7, 2]], "vic": "Auriga, Lince, Cane Minore, Orione, Unicorno", "mess": "M35 (ammasso aperto)", "nome_stella": "Polluce (β Gem)", "mag": 1.14}, {"n": "Cancro", "lat": "Cancer", "guide": 0, "area": 506, "mito": "Il granchio mandato da Era per ostacolare Eracle nella lotta con l'Idra: fu schiacciato e posto in cielo.", "stars": [["Altarf (β Cnc)", 8.2752, 9.1856, 3.5], ["Asellus Australis", 8.7447, 18.1543, 3.9], ["Asellus Borealis", 8.7217, 21.4686, 4.7], ["Acubens (α Cnc)", 8.9749, 11.8577, 4.3], ["ι Cancri", 8.7783, 28.7599, 4.0]], "lines": [[0, 1, 3], [1, 2, 4]], "vic": "Gemelli, Lince, Leone Minore, Leone, Idra, Cane Minore", "mess": "M44 (Presepe), M67 (ammasso aperto)", "nome_stella": "Altarf (β Cnc)", "mag": 3.5}, {"n": "Leone", "lat": "Leo", "guide": 0, "area": 947, "mito": "Il leone di Nemea dalla pelle invulnerabile, primo trionfo delle fatiche di Eracle.", "stars": [["Regolo", 10.1395, 11.9672, 1.35], ["Algieba", 10.3327, 19.8415, 2.0], ["Denebola", 11.8177, 14.5721, 2.1], ["Zosma", 11.2351, 20.5236, 2.6], ["Chertan", 11.2373, 15.4292, 3.3], ["Adhafera", 10.2782, 23.4173, 3.4], ["Rasalas", 9.8793, 26.007, 3.9], ["Ras Elased Australis", 9.7641, 23.7743, 3.0], ["η Leonis", 10.1221, 16.7627, 3.5]], "lines": [[0, 8, 1, 5, 6, 7], [1, 3, 2, 4, 0]], "vic": "Leone Minore, Lince, Cancro, Idra, Sestante, Cratere, Vergine, Chioma di Berenice, Orsa Maggiore", "mess": "M65, M66, M95, M96, M105 (galassie)", "nome_stella": "Regolo (α Leo)", "mag": 1.35}, {"n": "Vergine", "lat": "Virgo", "guide": 0, "area": 1294, "mito": "Demetra (o Astrea, la Giustizia) con la spiga di grano, Spica: il suo ritorno annuncia il raccolto.", "stars": [["Spica", 13.4199, -11.1613, 0.97], ["Porrima (γ Vir)", 12.6943, -1.4494, 2.7], ["Vindemiatrix", 13.0363, 10.9591, 2.8], ["Zavijava", 11.845, 1.7647, 3.6], ["Heze (ζ Vir)", 13.5782, -0.5958, 3.4], ["Minelauva (δ Vir)", 12.9267, 3.3975, 3.4], ["Zaniah (η Vir)", 12.3313, -0.6668, 3.9]], "lines": [[3, 6, 1, 4, 0], [1, 5, 2]], "vic": "Chioma di Berenice, Bifolco, Serpente, Corvo, Cratere, Idra, Leone", "mess": "M49, M58, M59, M60, M61, M84, M86, M87, M89, M90, M104 (galassie, ammasso della Vergine)", "nome_stella": "Spica (α Vir)", "mag": 0.97}, {"n": "Bilancia", "lat": "Libra", "guide": 0, "area": 538, "mito": "La bilancia della Giustizia (Astrea); gli antichi la vedevano come le chele dello Scorpione, «Chelae».", "stars": [["Zubeneschamali (β Lib)", 15.2835, -9.3829, 2.6], ["Zubenelgenubi (α² Lib)", 14.8478, -16.0418, 2.75], ["Zubenelhakrabi (γ Lib)", 15.592, -14.7893, 3.9], ["Brachium (σ Lib)", 15.0678, -25.2819, 3.3]], "lines": [[3, 1, 0, 2, 1]], "vic": "Serpente, Scorpione, Lupo, Idra, Vergine", "mess": "Nessun oggetto Messier (NGC 5897, ammasso globulare)", "nome_stella": "Zubeneschamali (β Lib)", "mag": 2.6}, {"n": "Scorpione", "lat": "Scorpius", "guide": 0, "area": 497, "mito": "Lo scorpione che uccise il cacciatore Orione: per questo, i due non sono mai in cielo insieme.", "stars": [["Antares", 16.4901, -26.432, 0.96], ["Graffias", 16.0906, -19.8054, 2.6], ["Dschubba", 16.0056, -22.6217, 2.3], ["π Scorpii", 15.9808, -26.1141, 2.9], ["Alniyat (σ Sco)", 16.3531, -25.5928, 2.9], ["τ Scorpii", 16.5981, -28.216, 2.8], ["Larawag (ε Sco)", 16.8361, -34.2932, 2.3], ["μ¹ Scorpii", 16.8644, -38.0475, 3.0], ["ζ² Scorpii", 16.9091, -42.3621, 3.6], ["η Scorpii", 17.2024, -43.2432, 3.3], ["Sargas (θ Sco)", 17.6219, -42.9978, 1.87], ["ι¹ Scorpii", 17.793, -40.127, 3.0], ["κ Scorpii", 17.7082, -39.03, 2.4], ["Shaula (λ Sco)", 17.5601, -37.1038, 1.63], ["Lesath (υ Sco)", 17.5126, -37.2958, 2.7]], "lines": [[1, 2, 3], [2, 4, 0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]], "vic": "Lupo, Norma, Altare, Telescopio, Corona Australe", "mess": "M4, M6, M7, M80 (ammassi)", "nome_stella": "Antares (α Sco)", "mag": 0.96}, {"n": "Ofiuco", "lat": "Ophiuchus", "guide": 0, "area": 948, "mito": "Asclepio (Esculapio), dio della medicina, che regge il Serpente: Zeus lo uccise per aver riportato in vita i morti.", "stars": [["Rasalhague", 17.5822, 12.56, 2.08], ["Cebalrai (β Oph)", 17.7245, 4.5673, 2.8], ["Sabik (η Oph)", 17.173, -15.7249, 2.4], ["Yed Prior (δ Oph)", 16.2391, -3.6943, 2.7], ["Yed Posterior (ε Oph)", 16.3053, -4.6925, 3.2], ["ζ Ophiuchi", 16.6193, -10.5671, 2.6], ["Marfik (λ Oph)", 16.3665, 1.9839, 3.8], ["κ Ophiuchi", 16.957, 9.375, 3.2], ["γ Ophiuchi", 17.7977, 2.7073, 3.7]], "lines": [[0, 7, 6, 3, 4, 5, 2], [0, 1, 8]], "vic": "Ercole, Serpente, Scorpione, Sagittario, Aquila, Scudo, Bilancia", "mess": "M9, M10, M12, M14, M19, M62, M107 (ammassi globulari)", "nome_stella": "Rasalhague (α Oph)", "mag": 2.08}, {"n": "Sagittario", "lat": "Sagittarius", "guide": 0, "area": 867, "mito": "Un centauro arciere (Chirone o il satiro Croto) che punta la freccia contro il cuore dello Scorpione.", "stars": [["Kaus Australis", 18.4029, -34.3846, 1.85], ["Kaus Media", 18.3499, -29.8281, 2.7], ["Kaus Borealis", 18.4662, -25.4217, 2.8], ["Alnasl", 18.0966, -30.4241, 3.0], ["Nunki", 18.9211, -26.2967, 2.0], ["Ascella", 19.0435, -29.8801, 2.6], ["τ Sagittarii", 19.1156, -27.6704, 3.3], ["φ Sagittarii", 18.7612, -26.9908, 3.2]], "lines": [[3, 1, 0, 5, 6, 4, 7, 2, 1]], "vic": "Aquila, Scudo, Ofiuco, Scorpione, Corona Australe, Telescopio, Microscopio, Capricorno", "mess": "M8, M17, M18, M20, M21, M22, M23, M24, M25, M28, M54, M55, M69, M70, M75", "nome_stella": "Kaus Australis (ε Sgr)", "mag": 1.85}, {"n": "Capricorno", "lat": "Capricornus", "guide": 0, "area": 414, "mito": "Pan, il dio dalla coda di pesce, o la capra Amaltea che allattò Zeus: dal suo corno nacque la cornucopia.", "stars": [["Deneb Algedi", 21.784, -16.1273, 2.85], ["Dabih (β Cap)", 20.35, -14.7814, 3.1], ["Algedi (α² Cap)", 20.2943, -12.5448, 3.6], ["Nashira (γ Cap)", 21.6681, -16.6623, 3.7], ["ψ Capricorni", 20.7683, -25.2709, 4.1], ["ω Capricorni", 20.8588, -26.919, 4.1], ["θ Capricorni", 21.0993, -17.2327, 4.1], ["ι Capricorni", 21.3695, -16.8348, 4.3], ["ζ Capricorni", 21.4443, -22.4113, 3.7]], "lines": [[2, 1, 4, 5, 8, 0, 3, 7, 6, 1]], "vic": "Acquario, Pesce Australe, Microscopio, Sagittario, Aquila", "mess": "M30 (ammasso globulare)", "nome_stella": "Deneb Algedi (δ Cap)", "mag": 2.85}, {"n": "Acquario", "lat": "Aquarius", "guide": 0, "area": 980, "mito": "Ganimede, il giovane troiano rapito da Zeus per servire il nettare agli dèi (oppure Deucalione, il Noè greco).", "stars": [["Sadalsuud (β Aqr)", 21.526, -5.5712, 2.9], ["Sadalmelik (α Aqr)", 22.0964, -0.3199, 3.0], ["Sadachbia (γ Aqr)", 22.3609, -1.3873, 3.8], ["Skat (δ Aqr)", 22.9108, -15.8208, 3.3], ["Ancha (θ Aqr)", 22.2806, -7.7833, 4.2], ["Albali (ε Aqr)", 20.7946, -9.4958, 3.8], ["ζ Aquarii", 22.4807, -0.0199, 3.7], ["η Aquarii", 22.5895, -0.1176, 4.0]], "lines": [[5, 0, 1, 2, 6, 7], [2, 4, 3]], "vic": "Capricorno, Pesce Australe, Gru, Fenice, Balena, Pegaso, Equuleo, Aquila", "mess": "M2, M72, M73 (ammassi), NGC 7293 (Nebulosa Elica)", "nome_stella": "Sadalsuud (β Aqr)", "mag": 2.9}, {"n": "Pesci", "lat": "Pisces", "guide": 0, "area": 889, "mito": "Afrodite ed Eros che si legano con una corda e si gettano nel fiume per fuggire dal mostro Tifone.", "stars": [["Alpherg (η Psc)", 1.5247, 15.3458, 3.6], ["Alrescha (α Psc)", 2.034, 2.7637, 3.8], ["ν Piscium", 1.6877, 5.4876, 4.4], ["ο Piscium", 1.7563, 9.1577, 4.3], ["γ Piscium", 23.2863, 3.2823, 3.7], ["ω Piscium", 23.9882, 6.8634, 4.0]], "lines": [], "vic": "Andromeda, Triangolo, Ariete, Balena, Acquario, Pegaso", "mess": "M74 (galassia a spirale)", "nome_stella": "Alpherg (η Psc)", "mag": 3.6}];
+const DEEP = [["M45 Pleiadi", 3.7914, 24.105], ["M44 Presepe", 8.667, 19.67], ["M6", 17.668, -32.25], ["M7", 17.898, -34.79], ["M8 Laguna", 18.063, -24.38], ["M22", 18.607, -23.9], ["M4", 16.393, -26.53]];
+const SIGNS = {"Ariete":"21 marzo - 19 aprile","Toro":"20 aprile - 20 maggio","Gemelli":"21 maggio - 20 giugno","Cancro":"21 giugno - 22 luglio","Leone":"23 luglio - 22 agosto","Vergine":"23 agosto - 22 settembre","Bilancia":"23 settembre - 22 ottobre","Scorpione":"23 ottobre - 21 novembre","Ofiuco":"nessun segno","Sagittario":"22 novembre - 21 dicembre","Capricorno":"22 dicembre - 19 gennaio","Acquario":"20 gennaio - 18 febbraio","Pesci":"19 febbraio - 20 marzo"};
+const BOUNDS = [["Pesci",351.5,28.8],["Ariete",28.8,53.4],["Toro",53.4,90.1],["Gemelli",90.1,118.2],["Cancro",118.2,138.2],["Leone",138.2,174.1],["Vergine",174.1,217.8],["Bilancia",217.8,241.1],["Scorpione",241.1,248.0],["Ofiuco",248.0,266.3],["Sagittario",266.3,299.7],["Capricorno",299.7,327.9],["Acquario",327.9,351.5]];
+const LAT = 41.07, LON = 14.85, RAD = Math.PI / 180;
+const MESI = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"], MESI_L = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const p2 = n => String(Math.floor(n)).padStart(2, "0"), fmt = (n, d) => n.toLocaleString("it-IT", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const mod = (a, n) => ((a % n) + n) % n;
+const $ = id => document.getElementById(id);
+const canvas = $("skyCanvas"), ctx = canvas.getContext("2d");
+let anim = null, animMode = null;
+
+/* ---------- tempo ---------- */
+function parseDate(s) { const [y, m, d] = s.split("-").map(Number); return { y, m, d }; }
+function parseTime(s) { const [h, m] = s.split(":").map(Number); return (h || 0) + (m || 0) / 60; }
+function lastSunday(y, month) { return 31 - new Date(Date.UTC(y, month - 1, 31)).getUTCDay(); }
+function isDST(y, m, d, h) {
+    const t = Date.UTC(y, m - 1, d, Math.floor(h), (h % 1) * 60) - 3600000;
+    return t >= Date.UTC(y, 2, lastSunday(y, 3), 1) && t < Date.UTC(y, 9, lastSunday(y, 10), 1);
+}
+function jdAt(y, m, d, hUTC) { return Date.UTC(y, m - 1, d, 0) / 86400000 + 2440587.5 + hUTC / 24; }
+function stateAt(dateStr, timeStr) {
+    const { y, m, d } = parseDate(dateStr), h = parseTime(timeStr), dst = isDST(y, m, d, h), off = dst ? 2 : 1;
+    const jd = jdAt(y, m, d, h - off), T = (jd - 2451545) / 36525;
+    const gmst = mod(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T, 360);
+    return { y, m, d, h, dst, off, jd, T, yrs: (jd - 2451545) / 365.25, lst: mod(gmst + LON, 360) / 15, eps: 23.4392911 - 0.0130042 * T };
+}
+/* ---------- astronomia ---------- */
+function precess(ra, dec, yrs) {
+    const a = ra * 15 * RAD, d = dec * RAD;
+    return [ra + (3.075 + 1.336 * Math.sin(a) * Math.tan(d)) * yrs / 3600, dec + 20.04 * Math.cos(a) * yrs / 3600];
+}
+function altaz(ra, dec, lst) {
+    const H = (lst - ra) * 15 * RAD, d = dec * RAD, f = LAT * RAD;
+    const sa = Math.sin(d) * Math.sin(f) + Math.cos(d) * Math.cos(f) * Math.cos(H), alt = Math.asin(sa);
+    let ca = (Math.sin(d) - sa * Math.sin(f)) / (Math.cos(alt) * Math.cos(f)); ca = Math.max(-1, Math.min(1, ca));
+    let az = Math.acos(ca); if (Math.sin(H) > 0) az = 2 * Math.PI - az;
+    return { alt: alt / RAD, az: az / RAD };
+}
+function eclToEq(lon, lat, eps) {
+    const l = lon * RAD, b = lat * RAD, e = eps * RAD;
+    const sd = Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l);
+    const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
+    return [mod(ra / RAD, 360) / 15, Math.asin(sd) / RAD];
+}
+function sunLon(jd) {
+    const T = (jd - 2451545) / 36525, L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T, M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * RAD;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M) + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+    return mod(L0 + C - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * T) * RAD), 360);
+}
+function conOfLon(lon, yrs) {
+    const l = mod(lon - 50.29 * yrs / 3600, 360);
+    for (const [n, a, b] of BOUNDS) if (a < b ? (l >= a && l < b) : (l >= a || l < b)) return n;
+    return "?";
+}
+function sep(ra1, d1, ra2, d2) { const a = ra1 * 15 * RAD, b = ra2 * 15 * RAD, x = d1 * RAD, y = d2 * RAD; return Math.acos(Math.max(-1, Math.min(1, Math.sin(x) * Math.sin(y) + Math.cos(x) * Math.cos(y) * Math.cos(a - b)))) / RAD; }
+const WINDS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+const wind = az => WINDS[Math.round(mod(az, 360) / 45) % 8];
+function twilight(a) { return a > 0 ? "Giorno" : (a > -6 ? "Crepuscolo civile" : (a > -12 ? "Crepuscolo nautico" : (a > -18 ? "Crepuscolo astronomico" : "Notte piena"))); }
+
+/* ---------- disegno ---------- */
+function setup() { const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = Math.max(380, Math.min(620, Math.round(w * 0.52))); canvas.style.height = h + "px"; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { W: w, H: h }; }
+function lerpC(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+function skyColor(alt) {
+    const night = [2, 6, 23], twil = [24, 46, 96], dusk = [74, 120, 190], day = [110, 170, 230];
+    if (alt <= -18) return night; if (alt <= -6) return lerpC(night, twil, (alt + 18) / 12); if (alt <= 0) return lerpC(twil, dusk, (alt + 6) / 6); return lerpC(dusk, day, Math.min(1, alt / 12));
+}
+const css = c => "rgb(" + c.join(",") + ")";
+function draw() {
+    const { W, H } = setup(), S = stateAt($("dateSelect").value, $("timeSelect").value);
+    const cAz = parseFloat($("viewSelect").value), half = 110, HY = H * 0.80, KY = (HY - 14) / 90;
+    const P = (az, alt) => { const d = mod(az - cAz + 180, 360) - 180; return { x: W / 2 + d / half * W / 2, y: HY - alt * KY, ok: Math.abs(d) <= half + 6, d }; };
+    const sun = (() => { const lon = sunLon(S.jd), eq = eclToEq(lon, 0, S.eps), aa = altaz(eq[0], eq[1], S.lst); return { lon, ra: eq[0], dec: eq[1], alt: aa.alt, az: aa.az, con: conOfLon(lon, S.yrs) }; })();
+    const sc = skyColor(sun.alt), dark = sun.alt <= -12, starA = Math.max(0.1, Math.min(1, (-sun.alt - 3) / 9));
+    const g = ctx.createLinearGradient(0, 0, 0, HY); g.addColorStop(0, css(sc)); g.addColorStop(1, css(lerpC(sc, [30, 45, 80], 0.5)));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, HY);
+    ctx.fillStyle = "#050811"; ctx.fillRect(0, HY, W, H - HY);
+    // griglia altezza
+    if ($("cGrid").checked) {
+        ctx.strokeStyle = "rgba(148,163,184,.14)"; ctx.fillStyle = "rgba(148,163,184,.55)"; ctx.font = "10px Segoe UI"; ctx.lineWidth = 1; ctx.textAlign = "left";
+        for (let a = 15; a <= 75; a += 15) { ctx.beginPath(); ctx.moveTo(0, HY - a * KY); ctx.lineTo(W, HY - a * KY); ctx.stroke(); ctx.fillText(a + "°", 4, HY - a * KY - 3); }
+        for (let az = 0; az < 360; az += 15) { const p = P(az, 0); if (!p.ok) continue; ctx.beginPath(); ctx.moveTo(p.x, HY); ctx.lineTo(p.x, 8); ctx.stroke(); }
+    }
+    // orizzonte e punti cardinali
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, HY); ctx.lineTo(W, HY); ctx.stroke();
+    ctx.font = "bold 12px Segoe UI"; ctx.textAlign = "center";
+    [["N", 0], ["NE", 45], ["E", 90], ["SE", 135], ["S", 180], ["SO", 225], ["O", 270], ["NO", 315]].forEach(([n, az]) => { const p = P(az, 0); if (p.ok && p.x > 8 && p.x < W - 8) { ctx.fillStyle = (n.length === 1) ? "#e2e8f0" : "#94a3b8"; ctx.fillText(n === "S" ? "SUD" : (n === "E" ? "EST" : (n === "O" ? "OVEST" : (n === "N" ? "NORD" : n))), p.x, HY + 20); } });
+    const mer = P(180, 0); if (mer.ok) { ctx.strokeStyle = "rgba(251,191,36,.35)"; ctx.setLineDash([5, 5]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mer.x, HY); ctx.lineTo(mer.x, 8); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "rgba(251,191,36,.7)"; ctx.font = "10px Segoe UI"; ctx.textAlign = "left"; ctx.fillText("meridiano", mer.x + 4, 18); }
+    function poly(pts, stroke, lw, dash) {
+        ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.beginPath(); let pen = false, px = 0;
+        pts.forEach(p => { if (!p.ok || p.y > H + 40 || (pen && Math.abs(p.x - px) > W * 0.3)) { pen = false; if (!p.ok) return; } if (!pen) { ctx.moveTo(p.x, p.y); pen = true; } else ctx.lineTo(p.x, p.y); px = p.x; });
+        ctx.stroke(); ctx.setLineDash([]);
+    }
+    // equatore ed eclittica (coordinate della data)
+    if ($("cEq").checked) { const pts = []; for (let r = 0; r <= 24; r += 0.05) { const a = altaz(r, 0, S.lst); pts.push(P(a.az, a.alt)); } poly(pts, "rgba(16,185,129,.8)", 2); const a = altaz(6, 0, S.lst); }
+    if ($("cEcl").checked) {
+        [[0, 3, null], [8, 1, [5, 5]], [-8, 1, [5, 5]]].forEach(([b, lw, dash]) => { const pts = []; for (let l = 0; l <= 360; l += 1) { const e = eclToEq(l, b, S.eps), a = altaz(e[0], e[1], S.lst); pts.push(P(a.az, a.alt)); } poly(pts, b === 0 ? "rgba(244,63,94,.9)" : "rgba(244,63,94,.35)", lw, dash); });
+    }
+    // punto gamma
+    const ga = altaz(0, 0, S.lst), gp = P(ga.az, ga.alt);
+    if (gp.ok && ga.alt > -8) { ctx.fillStyle = "#f59e0b"; ctx.font = "bold 22px Segoe UI"; ctx.textAlign = "center"; ctx.fillText("*", gp.x, gp.y + 9); ctx.font = "bold 10px Segoe UI"; ctx.fillStyle = "#fde68a"; ctx.fillText("punto γ (equinozio) - nei Pesci", gp.x, gp.y - 10); }
+    // ammassi
+    if ($("cDeep").checked) DEEP.forEach(([n, ra, dec]) => { const q = precess(ra, dec, S.yrs), a = altaz(q[0], q[1], S.lst), p = P(a.az, a.alt); if (!p.ok || a.alt < -2) return; ctx.strokeStyle = "rgba(125,211,252," + (starA * 0.9 + 0.1) + ")"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, 7); ctx.stroke(); ctx.fillStyle = "rgba(186,230,253," + (starA * 0.8 + 0.2) + ")"; ctx.font = "9px Segoe UI"; ctx.textAlign = "left"; ctx.fillText(n, p.x + 8, p.y + 3); });
+    // costellazioni
+    CON.forEach(c => {
+        const pts = c.stars.map(s => { const q = precess(s[1], s[2], S.yrs), a = altaz(q[0], q[1], S.lst), p = P(a.az, a.alt); p.alt = a.alt; p.mag = s[3]; p.name = s[0]; return p; });
+        if ($("cFig").checked) c.lines.forEach(L => { ctx.strokeStyle = "rgba(125,190,255," + (0.18 + 0.4 * starA) + ")"; ctx.lineWidth = 1.3; ctx.beginPath(); let pen = false; L.forEach(i => { const p = pts[i]; if (!p.ok || p.alt < -3) { pen = false; return; } if (!pen) { ctx.moveTo(p.x, p.y); pen = true; } else ctx.lineTo(p.x, p.y); }); ctx.stroke(); });
+        let sx = 0, sy = 0, n = 0;
+        pts.forEach((p, i) => { if (!p.ok || p.alt < -1) return; const r = Math.max(1.3, 4.6 - p.mag * 1.05); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fillStyle = "rgba(255,255,255," + (0.15 + 0.85 * starA) + ")"; if (dark) { ctx.shadowColor = "#bae6fd"; ctx.shadowBlur = r * 2; } ctx.fill(); ctx.shadowBlur = 0; sx += p.x; sy += p.y; n++; if ($("cStars").checked && i === c.guide) { ctx.font = "italic 10px Segoe UI"; ctx.fillStyle = "rgba(226,232,240," + (0.3 + 0.7 * starA) + ")"; ctx.textAlign = "left"; ctx.fillText(p.name.replace(/ \(.*/, ""), p.x + 6, p.y + 12); } });
+        if ($("cNames").checked && n) { ctx.font = "bold 13px Segoe UI"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(56,189,248," + (0.4 + 0.6 * starA) + ")"; ctx.fillText(c.n.toUpperCase(), sx / n, sy / n - 16); }
+    });
+    // Sole
+    const sp = P(sun.az, sun.alt);
+    if (sp.ok) { ctx.globalAlpha = sun.alt < -2 ? 0.5 : 1; ctx.beginPath(); ctx.arc(sp.x, sp.y, 11, 0, 7); ctx.fillStyle = "#fde047"; ctx.shadowColor = "#facc15"; ctx.shadowBlur = 22; ctx.fill(); ctx.shadowBlur = 0; ctx.font = "bold 11px Segoe UI"; ctx.fillStyle = "#fef3c7"; ctx.textAlign = "left"; ctx.fillText("Sole" + (sun.alt < 0 ? " (sotto l'orizzonte)" : "") + " - " + sun.con, sp.x + 15, sp.y + 4); ctx.globalAlpha = 1; }
+    status(S, sun);
+    tables(S, sun);
+}
+function status(S, sun) {
+    const dt = S.d + " " + MESI_L[S.m - 1] + " " + S.y;
+    $("status").innerHTML = '<div class="tile"><b>Quando</b><span>' + dt + ", " + p2(Math.floor(S.h)) + ":" + p2((S.h % 1) * 60) + '</span><small>' + (S.dst ? "ora legale (CEST, UTC+2)" : "ora solare (CET, UTC+1)") + '</small></div>' +
+        '<div class="tile"><b>Tempo siderale locale</b><span>' + p2(Math.floor(S.lst)) + "h " + p2((S.lst % 1) * 60) + 'm</span><small>Culminano le stelle con ascensione retta pari a questo valore</small></div>' +
+        '<div class="tile"><b>Il Sole</b><span>' + fmt(sun.alt, 1) + '° d\'altezza</span><small>' + twilight(sun.alt) + " • nella costellazione " + sun.con + '</small></div>' +
+        '<div class="tile"><b>Cielo di oggi</b><span>' + (sun.alt < -18 ? "Buio completo" : (sun.alt < -12 ? "Quasi buio" : (sun.alt < 0 ? "Ancora chiaro" : "Giorno"))) + '</span><small>Per osservare le stelle deboli attendi il crepuscolo astronomico (Sole sotto −18°)</small></div>';
+}
+function tables(S, sun) {
+    $("tSera").innerHTML = CON.map(c => {
+        const s = c.stars[c.guide], q = precess(s[1], s[2], S.yrs), a = altaz(q[0], q[1], S.lst), el = sep(q[0], q[1], sun.ra, sun.dec);
+        let st, cls;
+        if (a.alt < 0) { st = "Sotto l'orizzonte"; cls = "vis-no"; }
+        else if (sun.alt > -6) { st = "Cielo ancora chiaro"; cls = "vis-low"; }
+        else if (el < 20) { st = "Troppo vicina al Sole"; cls = "vis-low"; }
+        else if (a.alt < 15) { st = "Bassa: serve un orizzonte sgombro"; cls = "vis-low"; }
+        else if (a.alt < 40) { st = "Ben visibile"; cls = "vis-ok"; }
+        else { st = "Alta nel cielo: ottima"; cls = "vis-ok"; }
+        return "<tr><td><b>" + c.n + "</b></td><td>" + s[0] + "</td><td>" + fmt(a.alt, 0) + "°</td><td>" + wind(a.az) + " (" + fmt(a.az, 0) + "°)</td><td>" + fmt(el, 0) + "°</td><td class='" + cls + "'>" + st + "</td></tr>";
+    }).join("");
+}
+/* tabelle che dipendono dall'anno e dall'ora */
+let lastYr = null, lastHr = null;
+function slowTables(S) {
+    if (lastYr !== S.y) {
+        lastYr = S.y; $("yrSole").textContent = S.y;
+        const runs = []; for (let i = 0; i < 366; i++) { const dt = new Date(Date.UTC(S.y, 0, 1 + i)); if (dt.getUTCFullYear() !== S.y) break; const jd = dt.getTime() / 86400000 + 2440587.5 + 1.0, c = conOfLon(sunLon(jd), (jd - 2451545) / 365.25); if (!runs.length || runs[runs.length - 1].c !== c) runs.push({ c, a: dt, b: dt, n: 1 }); else { runs[runs.length - 1].b = dt; runs[runs.length - 1].n++; } }
+        if (runs.length > 1 && runs[0].c === runs[runs.length - 1].c) { const l = runs.pop(); runs[0].a = l.a; runs[0].n += l.n; runs[0].wrap = true; }
+        const f = d => d.getUTCDate() + " " + MESI[d.getUTCMonth()];
+        $("tSole").innerHTML = CON.map(c => { const r = runs.find(x => x.c === c.n); return "<tr><td><b>" + c.n + "</b></td><td>" + (r ? f(r.a) + " - " + f(r.b) : "—") + "</td><td>" + (r ? r.n : "") + "</td><td>" + SIGNS[c.n] + "</td></tr>"; }).join("");
+    }
+    const hr = $("timeSelect").value + "|" + S.y;
+    if (lastHr !== hr) {
+        lastHr = hr;
+        $("tCost").innerHTML = CON.map(c => {
+            const s = c.stars[c.guide]; let best = 0, bd = 99;
+            for (let i = 0; i < 366; i++) { const dt = new Date(Date.UTC(S.y, 0, 1 + i)); if (dt.getUTCFullYear() !== S.y) break; const st = stateAt(dt.getUTCFullYear() + "-" + p2(dt.getUTCMonth() + 1) + "-" + p2(dt.getUTCDate()), $("timeSelect").value), q = precess(s[1], s[2], st.yrs), ha = Math.abs(mod(st.lst - q[0] + 12, 24) - 12); if (ha < bd) { bd = ha; best = dt; } }
+            return "<tr><td><b>" + c.n + "</b><br><small style='color:#64748b'>" + c.lat + "</small></td><td>" + c.nome_stella + "</td><td>" + fmt(c.mag, 2) + "</td><td>" + fmt(c.area) + "</td><td>" + best.getUTCDate() + " " + MESI_L[best.getUTCMonth()] + "</td><td>" + c.mess + "</td><td>" + c.vic + "</td><td style='min-width:230px'>" + c.mito + "</td></tr>";
+        }).join("");
+    }
+}
+/* ---------- comandi ---------- */
+function shiftDate(days) { const { y, m, d } = parseDate($("dateSelect").value), dt = new Date(Date.UTC(y, m - 1, d + days)); $("dateSelect").value = dt.getUTCFullYear() + "-" + p2(dt.getUTCMonth() + 1) + "-" + p2(dt.getUTCDate()); }
+function shiftTime(min) { let t = Math.round(parseTime($("timeSelect").value) * 60) + min; while (t >= 1440) { t -= 1440; shiftDate(1); } while (t < 0) { t += 1440; shiftDate(-1); } $("timeSelect").value = p2(Math.floor(t / 60)) + ":" + p2(t % 60); }
+function stopAnim() { if (anim) { clearInterval(anim); anim = null; } $("btnDays").textContent = "▶ Scorri i giorni dell'anno"; $("btnHours").textContent = "▶ Scorri le ore"; $("btnDays").classList.remove("stop"); $("btnHours").classList.remove("stop"); animMode = null; }
+function startAnim(mode) {
+    const was = animMode; stopAnim(); if (was === mode) return; animMode = mode;
+    if (mode === "days") { $("btnDays").textContent = "■ Ferma"; $("btnDays").classList.add("stop"); anim = setInterval(() => { shiftDate(1); refresh(); }, 70); }
+    else { $("btnHours").textContent = "■ Ferma"; $("btnHours").classList.add("stop"); anim = setInterval(() => { shiftTime(10); refresh(); }, 60); }
+}
+function refresh() { const S = stateAt($("dateSelect").value, $("timeSelect").value); slowTables(S); draw(); }
+function fillPeriods() {
+    const y = parseDate($("dateSelect").value).y, sel = $("periodSelect"); let o = '<option value="">—</option>';
+    for (let m = 1; m <= 12; m++) [1, 15].forEach(d => { o += '<option value="' + y + "-" + p2(m) + "-" + p2(d) + '">' + d + " " + MESI_L[m - 1] + (isDST(y, m, d, 21) ? " (ora legale)" : " (ora solare)") + "</option>"; });
+    sel.innerHTML = o;
+}
+(function init() {
+    $("dateSelect").addEventListener("input", () => { fillPeriods(); refresh(); });
+    $("timeSelect").addEventListener("input", refresh);
+    $("periodSelect").addEventListener("change", e => { if (e.target.value) { $("dateSelect").value = e.target.value; refresh(); } });
+    $("viewSelect").addEventListener("change", refresh);
+    ["cFig", "cNames", "cStars", "cEq", "cEcl", "cGrid", "cDeep"].forEach(id => $(id).addEventListener("change", refresh));
+    $("btnDays").onclick = () => startAnim("days"); $("btnHours").onclick = () => startAnim("hours");
+    $("btnNow").onclick = () => { stopAnim(); const n = new Date(); $("dateSelect").value = n.getFullYear() + "-" + p2(n.getMonth() + 1) + "-" + p2(n.getDate()); $("timeSelect").value = p2(n.getHours()) + ":" + p2(n.getMinutes()); fillPeriods(); refresh(); };
+    $("btnReset").onclick = () => { stopAnim(); $("dateSelect").value = "2026-07-04"; $("timeSelect").value = "22:30"; $("viewSelect").value = "180"; fillPeriods(); refresh(); };
+    window.addEventListener("resize", refresh);
+    fillPeriods(); refresh();
+})();
+</script>
+</body>
+</html>
