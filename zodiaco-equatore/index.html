@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulatore Stellare Zodiacale - Cielo all'Equatore (Macapá)</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0b0f19;color:#e2e8f0;margin:0;padding:18px}
+.container{max-width:1240px;margin:0 auto}
+header{text-align:center;padding:14px 0;border-bottom:2px solid #1e293b;margin-bottom:16px}
+h1{color:#38bdf8;margin:0 0 5px;font-size:clamp(1.4rem,3.6vw,2.1rem);text-shadow:0 0 10px rgba(56,189,248,.3)}
+p.subtitle{color:#94a3b8;font-size:.95rem;margin:4px 0}
+.controls{background:#1e293b;padding:14px;border-radius:8px;margin-bottom:14px;display:flex;gap:12px 18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cg{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+label{font-weight:bold;color:#cbd5e1;font-size:.82rem}
+input,select,button{background:#0f172a;color:#fff;border:1px solid #475569;padding:7px 11px;border-radius:5px;font-size:.88rem;font-family:inherit}
+input[type=number]{width:92px}
+button{cursor:pointer;background:#0284c7;border:none;font-weight:bold}
+button:hover{background:#0369a1}
+button.stop{background:#b91c1c}
+button.alt{background:#334155}
+.chk{display:flex;gap:5px;align-items:center;font-weight:normal;color:#cbd5e1;font-size:.82rem;cursor:pointer}
+.chk input{padding:0}
+.sky-wrapper{border:2px solid #334155;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);margin-bottom:12px}
+canvas{width:100%;display:block}
+#status{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:#111827;border:1px solid #1e293b;border-radius:8px;padding:10px 13px}
+.tile b{display:block;font-size:.68rem;letter-spacing:1px;text-transform:uppercase;color:#64748b;margin-bottom:2px}
+.tile span{font-size:1.05rem;font-weight:600;color:#fff}
+.tile small{display:block;color:#94a3b8;font-size:.76rem}
+.panel{background:#111827;border:1px solid #1e293b;border-radius:10px;padding:20px 24px;margin:16px 0}
+h2{color:#f43f5e;font-size:1.15rem;margin:0 0 10px;border-left:4px solid #f43f5e;padding-left:9px}
+h2.g{color:#10b981;border-left-color:#10b981}
+h3{color:#fbbf24;font-size:.98rem;margin:16px 0 4px}
+.panel p,.panel li{line-height:1.65;color:#cbd5e1;font-size:.94rem}
+.panel ul,.panel ol{padding-left:22px}
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:760px}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid #1e293b;vertical-align:top}
+th{background:#1e293b;color:#38bdf8;white-space:nowrap}
+tr:hover td{background:#1a2234}
+.box{background:rgba(56,189,248,.08);border-left:4px solid #38bdf8;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:center}
+#nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+#nav a{color:#7dd3fc;border:1px solid #1e293b;border-radius:999px;padding:5px 13px;font-size:.8rem;text-decoration:none}
+.vis-ok{color:#34d399}.vis-low{color:#fbbf24}.vis-no{color:#64748b}
+.formula{display:block;text-align:center;font-family:'Times New Roman',serif;font-style:italic;color:#38bdf8;margin:8px 0}
+.info-footer{text-align:center;color:#64748b;font-size:.85rem;margin-top:26px;border-top:1px solid #1e293b;padding-top:14px}
+a.inline{color:#38bdf8}
+svg text{font-family:'Segoe UI',Arial,sans-serif}
+@media(max-width:800px){.panel{padding:16px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <h1>Simulatore Stellare Zodiacale: il Cielo all'Equatore</h1>
+ <p class="subtitle">Calibrato su <strong>Macapá (Brasile)</strong>, la città attraversata dall'equatore: latitudine 0° • Scegli data, ora e luogo. Vedi anche <a class="inline" href="../simulatore-zodiaco/">lo zodiaco a San Giorgio del Sannio</a> e <a class="inline" href="../zodiaco-antipodo/">all'antipodo</a>.</p>
+</header>
+
+<div class="controls">
+ <div class="cg"><label for="place">Luogo</label><select id="place"></select><label>Lat</label><input type="number" id="lat" step="0.01" min="-90" max="90"><label>Lon</label><input type="number" id="lon" step="0.01" min="-180" max="180"><label>Fuso (UTC±)</label><input type="number" id="off" step="0.5" min="-12" max="14"></div>
+ <div class="cg"><label for="dateSelect">Data</label><input type="date" id="dateSelect" value="2026-07-04"><label for="timeSelect">Ora civile locale</label><input type="time" id="timeSelect" value="21:00"></div>
+ <div class="cg"><label for="viewSelect">Guardo verso</label><select id="viewSelect"><option value="180">Sud (campo molto ampio)</option><option value="0">Nord (campo molto ampio)</option><option value="90">Est (sorgono)</option><option value="270">Ovest (tramontano)</option></select></div>
+ <div class="cg"><button id="btnDays">▶ Scorri i giorni</button><button id="btnHours" class="alt">▶ Scorri le ore</button><button id="btnReset" class="alt">Reset</button></div>
+ <div class="cg"><label class="chk"><input type="checkbox" id="cFig" checked> Figure</label><label class="chk"><input type="checkbox" id="cNames" checked> Nomi</label><label class="chk"><input type="checkbox" id="cStars" checked> Nomi stelle</label><label class="chk"><input type="checkbox" id="cEq" checked> Equatore</label><label class="chk"><input type="checkbox" id="cEcl" checked> Eclittica</label><label class="chk"><input type="checkbox" id="cGrid" checked> Griglia</label><label class="chk"><input type="checkbox" id="cRef" checked> Stelle di riferimento</label></div>
+</div>
+
+<div class="sky-wrapper"><canvas id="cv"></canvas></div>
+<div id="status"></div>
+
+<nav id="nav"><a href="#t-levata">Levata e tramonto</a><a href="#g-geom">La geometria dell'equatore</a><a href="#g-tempo">Il tempo</a><a href="#g-sole">Il Sole e le stagioni</a><a href="#g-macapa">Macapá e l'equatore</a><a href="#g-luoghi">Dove passa</a><a href="#g-faq">Domande</a></nav>
+
+<div class="panel" id="t-levata"><h2 class="g">Levata, culminazione e tramonto delle 13 costellazioni (stella guida)</h2>
+ <div class="two"><div class="twrap"><table><thead><tr><th>Costellazione</th><th>Stella guida</th><th>Declinazione</th><th>Sorge (azimut)</th><th>Tramonta (azimut)</th><th>Altezza massima</th><th>Passa a</th><th>Sorge</th><th>Culmina</th><th>Tramonta</th><th>Ora</th></tr></thead><tbody id="tRise"></tbody></table></div>
+ <div><svg id="rose" viewBox="0 0 320 320" style="max-width:340px;width:100%;display:block;margin:auto"></svg><p style="font-size:.78rem;color:#94a3b8;text-align:center">Rosa dei venti: i punti verdi sono le levate (a destra), quelli arancio i tramonti (a sinistra)</p></div></div>
+ <p style="font-size:.82rem;color:#94a3b8">All'equatore il punto di levata dipende solo dalla declinazione δ: l'azimut (contato da Nord verso Est) è <b>90° − δ</b>, quello di tramonto <b>270° + δ</b>. Gli orari sono quelli dell'ora civile del luogo scelto e della data selezionata; «Ora» indica come si vede la stella guida nell'istante scelto.</p>
+</div>
+
+<div class="panel" id="g-geom"><h2>La geometria del cielo all'equatore</h2>
+ <ul>
+  <li><b>Tutti gli astri sorgono e tramontano in verticale</b>: all'equatore l'asse del mondo giace sul piano dell'orizzonte, perciò le stelle descrivono archi perpendicolari all'orizzonte, e salgono (e scendono) a 90°, senza inclinarsi come alle nostre latitudini.</li>
+  <li><b>Ogni stella sta sopra l'orizzonte per 12 ore siderali</b>, cioè 11 h 58 min, e sotto per altrettanto, qualunque sia la sua declinazione: a latitudine 0° cos H₀ = −tan φ · tan δ = 0, quindi H₀ = 6 ore. A latitudini più alte, le stelle boreali restano sopra l'orizzonte più a lungo e quelle australi meno.</li>
+  <li><b>Tutto il cielo è visibile nell'arco di un anno</b>: non ci sono stelle circumpolari né mai visibili. I due poli celesti stanno sull'orizzonte, il nord a Nord e il sud a Sud: Polaris (δ = +89,3°) è alta meno di 1° e spesso nascosta dalla foschia; si vedono invece la Croce del Sud (alta fino a 27°), Orione, il Grande Carro (basso) e Sirio.</li>
+  <li><b>Il punto di levata</b>: cos A = sin δ / cos φ. All'equatore (φ = 0) A = 90° − δ: una stella con δ = +23° (Ariete) sorge 23° a Nord dell'Est; una con δ = −34° (Sagittario) sorge 34° a Sud.</li>
+  <li><b>L'altezza massima</b> al passaggio sul meridiano è 90° − |δ|: i Gemelli (+28°) arrivano a 62° (passando a Nord dello zenit); il Sagittario (−34°) a 56° (passando a Sud). Le costellazioni boreali e quelle australi, dunque, non arrivano più in alto le une delle altre: quello che cambia è il lato dal quale passano.</li>
+  <li><b>L'equatore celeste passa per lo zenit</b> e taglia il cielo da Est a Ovest. Le costellazioni lungo l'equatore (Vergine, Acquario, Orione) culminano allo zenit o quasi.</li>
+  <li><b>L'eclittica è molto ripida</b>: forma con l'orizzonte un angolo fra 66,6° e 90°. Per questo la Luna e i pianeti sorgono quasi in verticale e il crepuscolo è corto.</li></ul>
+</div>
+
+<div class="panel" id="g-tempo"><h2 class="g">Il tempo: stessa levata, orario diverso</h2>
+ <ul>
+  <li><b>Il punto di levata di una costellazione non cambia durante l'anno</b>: a cambiare è l'orario. Ogni giorno una stella sorge circa <b>4 minuti prima</b> (3 min 56 s) del giorno precedente: 2 ore in più ogni mese. In luglio lo Scorpione e il Sagittario sono alti alle 21:00, in gennaio sono sotto l'orizzonte a quell'ora.</li>
+  <li><b>Perché 4 minuti</b>: la Terra gira rispetto alle stelle in 23 h 56 min 4 s (giorno siderale), mentre il giorno solare, che deve tornare al Sole, dura 24 ore: nel frattempo la Terra si è spostata di 1° lungo l'orbita.</li>
+  <li><b>Ora civile e ora solare</b>: Macapá è nel fuso UTC−3 (meridiano di riferimento 45° O), ma si trova a 51,07° O: il Sole vi culmina circa 24 minuti dopo il mezzogiorno civile (più l'equazione del tempo). Per questo l'orologio civile segna le 21:00 quando l'ora solare media locale è circa 20:36.</li>
+  <li><b>Il tempo siderale locale</b> (LST) è l'ascensione retta che passa sul meridiano: si calcola dalla data, dall'ora universale e dalla longitudine.</li></ul>
+ <span class="formula">LST = GMST + λ<sub>E</sub> / 15 &nbsp; • &nbsp; H = LST − α &nbsp; • &nbsp; sin h = sin δ · sin φ + cos δ · cos φ · cos H</span>
+</div>
+
+<div class="panel" id="g-sole"><h2>Il Sole e le stagioni all'equatore</h2>
+ <ul>
+  <li><b>Il Sole sorge fra gli azimut 66,6° e 113,4°</b> (da NE a SE), con declinazione da +23,4° a −23,4°, e a mezzogiorno passa a Nord dello zenit da marzo a settembre e a Sud da settembre a marzo. Non c'è mai più di 23,4° dallo zenit: il Sole di mezzogiorno è sempre alto (almeno 66,6°).</li>
+  <li><b>Due passaggi allo zenit</b>: intorno al 20 marzo e al 23 settembre (equinozi) il Sole è esattamente allo zenit e l'ombra di un'asta verticale è nulla.</li>
+  <li><b>Giorno e notte quasi uguali tutto l'anno</b>: dura circa 12 ore e 7 minuti, la notte 11 ore e 53 minuti (il Sole è un disco e la rifrazione lo solleva). Non si hanno stagioni di temperatura ma stagioni delle piogge e secche.</li>
+  <li><b>Il crepuscolo è breve</b>: il Sole scende in verticale di 15° all'ora e il crepuscolo astronomico dura circa 70 minuti (in Italia, in estate, oltre 2 ore). Il buio arriva presto e quasi subito si vedono le stelle.</li>
+  <li><b>Luce zodiacale</b>: la debole piramide di luce lungo l'eclittica, dovuta alla diffusione della luce solare sulla polvere interplanetaria, è visibile più facilmente all'equatore, dove l'eclittica sorge ripida (la si vede nei cieli molto bui, dopo il tramonto o prima dell'alba).</li>
+  <li><b>La rotazione terrestre</b>: all'equatore la superficie viaggia a circa 1.670 km/h (465 m/s), e la gravità apparente è più bassa di circa lo 0,3% (per l'effetto della forza centrifuga, massima all'equatore). L'effetto Coriolis orizzontale è nullo.</li></ul>
+</div>
+
+<div class="panel" id="g-macapa"><h2 class="g">Macapá e la linea dell'equatore</h2>
+ <ul>
+  <li><b>La città</b>: capitale dello Stato di Amapá, sulla riva settentrionale del delta del Rio delle Amazzoni, conta circa 440.000 abitanti (censimento 2022) ed è attraversata dall'equatore (0° 02' N di latitudine, 51° 04' O).</li>
+  <li><b>Il Marco Zero do Equador</b>: il monumento che segna la linea dell'equatore: con un passo si passa dall'emisfero Nord a quello Sud. Anche lo stadio Zerão è costruito a cavallo della linea, così le due metà del campo sono in emisferi diversi. Il Sole vi passa allo zenit due volte l'anno.</li>
+  <li><b>Alcântara</b>: nello Stato del Maranhão (2,4° S), a circa 800 km da Macapá, il Centro di Lancio di Alcântara è uno dei siti di lancio spaziale più vicini all'equatore: lanciare verso Est da lì sfrutta la velocità di rotazione della Terra (circa 1.670 km/h) e riduce il carburante necessario. Anche Kourou (Guyana Francese, 5,2° N) usa lo stesso principio.</li>
+  <li><b>Perché Macapá</b>: è una delle poche città importanti attraversate dalla linea dell'equatore e permette di osservare, dal cielo di una sola località, sia l'emisfero celeste boreale sia quello australe.</li></ul>
+</div>
+
+<div class="panel" id="g-luoghi"><h2>Dove passa l'equatore</h2>
+ <p>Lungo i suoi 40.075 km l'equatore attraversa (o sfiora) tredici paesi: Ecuador, Colombia, Brasile, São Tomé e Príncipe, Gabon, Repubblica del Congo, Repubblica Democratica del Congo, Uganda, Kenya, Somalia, Maldive, Indonesia e Kiribati; per il resto passa sugli oceani. Nel menu del simulatore trovi alcune città vicine all'equatore: Quito (a 2.850 m di quota, a circa 20 km a sud della linea), Libreville (a una cinquantina di km a nord), Kampala (a una quarantina di km a nord), Nairobi (a circa 140 km a sud), Singapore (a 150 km a nord) e Pontianak, in Indonesia, attraversata dalla linea dell'equatore.</p>
+</div>
+
+<div class="panel" id="g-faq"><h2>Domande frequenti</h2>
+ <h3>Il punto di levata di una costellazione cambia durante l'anno?</h3><p>No: è fisso (cambia di meno di 1° ogni 70 anni, per la precessione). Quello che cambia durante l'anno è l'ora a cui la costellazione sorge: a un'ora fissa, in estate sono alti gruppi di stelle che a gennaio sono invisibili.</p>
+ <h3>Da Macapá si vede la Stella Polare?</h3><p>Praticamente no: ha un'altezza di meno di 1°, nascosta dalla foschia e dalla curvatura dell'orizzonte. Si vede invece la Croce del Sud, bassa verso Sud.</p>
+ <h3>Dove sono le costellazioni «Nord» e «Sud»?</h3><p>All'equatore sono tutte visibili. Quelle con declinazione positiva sorgono a Nord dell'Est e culminano a Nord dello zenit, quelle con declinazione negativa sorgono a Sud dell'Est e culminano a Sud.</p>
+ <h3>Cosa cambia dalle versioni di San Giorgio e dell'antipodo?</h3><p>All'equatore i circumpolari non esistono e ogni stella è visibile per 12 ore siderali; a San Giorgio (41° N) le stelle con declinazione maggiore di +49° non tramontano mai, e all'antipodo (41° S) lo stesso vale per quelle con declinazione minore di −49°.</p>
+</div>
+
+<div class="info-footer">Realizzato con l'I.A. su progetto di dr. Idolo Tedesco (idolo1958 Instagram)</div>
+</div>
+
+<script>
+const CON = [{"n": "Ariete", "lat": "Aries", "guide": 0, "area": 441, "mito": "Il montone dal vello d'oro che portò in salvo Frisso ed Elle: il vello fu poi cercato dagli Argonauti.", "stars": [["Hamal", 2.119, 23.4624, 2.0], ["Sheratan", 1.9109, 20.8081, 2.6], ["Mesarthim", 1.8922, 19.2939, 3.9], ["41 Arietis", 2.8449, 27.2601, 3.6]], "lines": [[3, 0, 1, 2]], "vic": "Triangolo, Perseo, Pesci, Balena", "mess": "Nessun oggetto Messier (NGC 772, galassia)", "nome_stella": "Hamal (α Ari)", "mag": 2.0}, {"n": "Toro", "lat": "Taurus", "guide": 0, "area": 797, "mito": "Zeus trasformato in toro per rapire Europa; porta il Toro anche i due più famosi ammassi aperti del cielo.", "stars": [["Aldebaran", 4.5987, 16.5093, 0.85], ["Elnath", 5.4382, 28.6075, 1.65], ["Tianguan (ζ Tau)", 5.6275, 21.1425, 3.0], ["Alcyone (Pleiadi)", 3.7914, 24.1051, 2.9], ["γ Tauri", 4.3299, 15.6276, 3.65], ["δ¹ Tauri", 4.3825, 17.5425, 3.8], ["Ain (ε Tau)", 4.477, 19.1804, 3.5], ["θ² Tauri", 4.4775, 15.8709, 3.4], ["λ Tauri", 4.0112, 12.4903, 3.5], ["ο Tauri", 3.4139, 9.0289, 3.6]], "lines": [[1, 6, 5, 4, 8, 9], [4, 7, 0, 2]], "vic": "Orione, Auriga, Perseo, Eridano, Balena", "mess": "M1 (Nebulosa del Granchio), M45 (Pleiadi)", "nome_stella": "Aldebaran (α Tau)", "mag": 0.85}, {"n": "Gemelli", "lat": "Gemini", "guide": 1, "area": 514, "mito": "Castore e Polluce, i Dioscuri: fratelli inseparabili, uno mortale e l'altro immortale; protettori dei marinai.", "stars": [["Castore", 7.5767, 31.8883, 1.58], ["Polluce", 7.7553, 28.0262, 1.14], ["Alhena", 6.6285, 16.3993, 1.9], ["Mebsuta", 6.7322, 25.1311, 3.0], ["Tejat", 6.3827, 22.5136, 2.9], ["Propus", 6.2479, 22.5068, 3.3], ["Wasat", 7.3353, 21.9823, 3.5], ["Mekbuda", 7.0685, 20.5703, 3.8]], "lines": [[0, 3, 4, 5], [1, 6, 7, 2]], "vic": "Auriga, Lince, Cane Minore, Orione, Unicorno", "mess": "M35 (ammasso aperto)", "nome_stella": "Polluce (β Gem)", "mag": 1.14}, {"n": "Cancro", "lat": "Cancer", "guide": 0, "area": 506, "mito": "Il granchio mandato da Era per ostacolare Eracle nella lotta con l'Idra: fu schiacciato e posto in cielo.", "stars": [["Altarf (β Cnc)", 8.2752, 9.1856, 3.5], ["Asellus Australis", 8.7447, 18.1543, 3.9], ["Asellus Borealis", 8.7217, 21.4686, 4.7], ["Acubens (α Cnc)", 8.9749, 11.8577, 4.3], ["ι Cancri", 8.7783, 28.7599, 4.0]], "lines": [[0, 1, 3], [1, 2, 4]], "vic": "Gemelli, Lince, Leone Minore, Leone, Idra, Cane Minore", "mess": "M44 (Presepe), M67 (ammasso aperto)", "nome_stella": "Altarf (β Cnc)", "mag": 3.5}, {"n": "Leone", "lat": "Leo", "guide": 0, "area": 947, "mito": "Il leone di Nemea dalla pelle invulnerabile, primo trionfo delle fatiche di Eracle.", "stars": [["Regolo", 10.1395, 11.9672, 1.35], ["Algieba", 10.3327, 19.8415, 2.0], ["Denebola", 11.8177, 14.5721, 2.1], ["Zosma", 11.2351, 20.5236, 2.6], ["Chertan", 11.2373, 15.4292, 3.3], ["Adhafera", 10.2782, 23.4173, 3.4], ["Rasalas", 9.8793, 26.007, 3.9], ["Ras Elased Australis", 9.7641, 23.7743, 3.0], ["η Leonis", 10.1221, 16.7627, 3.5]], "lines": [[0, 8, 1, 5, 6, 7], [1, 3, 2, 4, 0]], "vic": "Leone Minore, Lince, Cancro, Idra, Sestante, Cratere, Vergine, Chioma di Berenice, Orsa Maggiore", "mess": "M65, M66, M95, M96, M105 (galassie)", "nome_stella": "Regolo (α Leo)", "mag": 1.35}, {"n": "Vergine", "lat": "Virgo", "guide": 0, "area": 1294, "mito": "Demetra (o Astrea, la Giustizia) con la spiga di grano, Spica: il suo ritorno annuncia il raccolto.", "stars": [["Spica", 13.4199, -11.1613, 0.97], ["Porrima (γ Vir)", 12.6943, -1.4494, 2.7], ["Vindemiatrix", 13.0363, 10.9591, 2.8], ["Zavijava", 11.845, 1.7647, 3.6], ["Heze (ζ Vir)", 13.5782, -0.5958, 3.4], ["Minelauva (δ Vir)", 12.9267, 3.3975, 3.4], ["Zaniah (η Vir)", 12.3313, -0.6668, 3.9]], "lines": [[3, 6, 1, 4, 0], [1, 5, 2]], "vic": "Chioma di Berenice, Bifolco, Serpente, Corvo, Cratere, Idra, Leone", "mess": "M49, M58, M59, M60, M61, M84, M86, M87, M89, M90, M104 (galassie, ammasso della Vergine)", "nome_stella": "Spica (α Vir)", "mag": 0.97}, {"n": "Bilancia", "lat": "Libra", "guide": 0, "area": 538, "mito": "La bilancia della Giustizia (Astrea); gli antichi la vedevano come le chele dello Scorpione, «Chelae».", "stars": [["Zubeneschamali (β Lib)", 15.2835, -9.3829, 2.6], ["Zubenelgenubi (α² Lib)", 14.8478, -16.0418, 2.75], ["Zubenelhakrabi (γ Lib)", 15.592, -14.7893, 3.9], ["Brachium (σ Lib)", 15.0678, -25.2819, 3.3]], "lines": [[3, 1, 0, 2, 1]], "vic": "Serpente, Scorpione, Lupo, Idra, Vergine", "mess": "Nessun oggetto Messier (NGC 5897, ammasso globulare)", "nome_stella": "Zubeneschamali (β Lib)", "mag": 2.6}, {"n": "Scorpione", "lat": "Scorpius", "guide": 0, "area": 497, "mito": "Lo scorpione che uccise il cacciatore Orione: per questo, i due non sono mai in cielo insieme.", "stars": [["Antares", 16.4901, -26.432, 0.96], ["Graffias", 16.0906, -19.8054, 2.6], ["Dschubba", 16.0056, -22.6217, 2.3], ["π Scorpii", 15.9808, -26.1141, 2.9], ["Alniyat (σ Sco)", 16.3531, -25.5928, 2.9], ["τ Scorpii", 16.5981, -28.216, 2.8], ["Larawag (ε Sco)", 16.8361, -34.2932, 2.3], ["μ¹ Scorpii", 16.8644, -38.0475, 3.0], ["ζ² Scorpii", 16.9091, -42.3621, 3.6], ["η Scorpii", 17.2024, -43.2432, 3.3], ["Sargas (θ Sco)", 17.6219, -42.9978, 1.87], ["ι¹ Scorpii", 17.793, -40.127, 3.0], ["κ Scorpii", 17.7082, -39.03, 2.4], ["Shaula (λ Sco)", 17.5601, -37.1038, 1.63], ["Lesath (υ Sco)", 17.5126, -37.2958, 2.7]], "lines": [[1, 2, 3], [2, 4, 0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]], "vic": "Lupo, Norma, Altare, Telescopio, Corona Australe", "mess": "M4, M6, M7, M80 (ammassi)", "nome_stella": "Antares (α Sco)", "mag": 0.96}, {"n": "Ofiuco", "lat": "Ophiuchus", "guide": 0, "area": 948, "mito": "Asclepio (Esculapio), dio della medicina, che regge il Serpente: Zeus lo uccise per aver riportato in vita i morti.", "stars": [["Rasalhague", 17.5822, 12.56, 2.08], ["Cebalrai (β Oph)", 17.7245, 4.5673, 2.8], ["Sabik (η Oph)", 17.173, -15.7249, 2.4], ["Yed Prior (δ Oph)", 16.2391, -3.6943, 2.7], ["Yed Posterior (ε Oph)", 16.3053, -4.6925, 3.2], ["ζ Ophiuchi", 16.6193, -10.5671, 2.6], ["Marfik (λ Oph)", 16.3665, 1.9839, 3.8], ["κ Ophiuchi", 16.957, 9.375, 3.2], ["γ Ophiuchi", 17.7977, 2.7073, 3.7]], "lines": [[0, 7, 6, 3, 4, 5, 2], [0, 1, 8]], "vic": "Ercole, Serpente, Scorpione, Sagittario, Aquila, Scudo, Bilancia", "mess": "M9, M10, M12, M14, M19, M62, M107 (ammassi globulari)", "nome_stella": "Rasalhague (α Oph)", "mag": 2.08}, {"n": "Sagittario", "lat": "Sagittarius", "guide": 0, "area": 867, "mito": "Un centauro arciere (Chirone o il satiro Croto) che punta la freccia contro il cuore dello Scorpione.", "stars": [["Kaus Australis", 18.4029, -34.3846, 1.85], ["Kaus Media", 18.3499, -29.8281, 2.7], ["Kaus Borealis", 18.4662, -25.4217, 2.8], ["Alnasl", 18.0966, -30.4241, 3.0], ["Nunki", 18.9211, -26.2967, 2.0], ["Ascella", 19.0435, -29.8801, 2.6], ["τ Sagittarii", 19.1156, -27.6704, 3.3], ["φ Sagittarii", 18.7612, -26.9908, 3.2]], "lines": [[3, 1, 0, 5, 6, 4, 7, 2, 1]], "vic": "Aquila, Scudo, Ofiuco, Scorpione, Corona Australe, Telescopio, Microscopio, Capricorno", "mess": "M8, M17, M18, M20, M21, M22, M23, M24, M25, M28, M54, M55, M69, M70, M75", "nome_stella": "Kaus Australis (ε Sgr)", "mag": 1.85}, {"n": "Capricorno", "lat": "Capricornus", "guide": 0, "area": 414, "mito": "Pan, il dio dalla coda di pesce, o la capra Amaltea che allattò Zeus: dal suo corno nacque la cornucopia.", "stars": [["Deneb Algedi", 21.784, -16.1273, 2.85], ["Dabih (β Cap)", 20.35, -14.7814, 3.1], ["Algedi (α² Cap)", 20.2943, -12.5448, 3.6], ["Nashira (γ Cap)", 21.6681, -16.6623, 3.7], ["ψ Capricorni", 20.7683, -25.2709, 4.1], ["ω Capricorni", 20.8588, -26.919, 4.1], ["θ Capricorni", 21.0993, -17.2327, 4.1], ["ι Capricorni", 21.3695, -16.8348, 4.3], ["ζ Capricorni", 21.4443, -22.4113, 3.7]], "lines": [[2, 1, 4, 5, 8, 0, 3, 7, 6, 1]], "vic": "Acquario, Pesce Australe, Microscopio, Sagittario, Aquila", "mess": "M30 (ammasso globulare)", "nome_stella": "Deneb Algedi (δ Cap)", "mag": 2.85}, {"n": "Acquario", "lat": "Aquarius", "guide": 0, "area": 980, "mito": "Ganimede, il giovane troiano rapito da Zeus per servire il nettare agli dèi (oppure Deucalione, il Noè greco).", "stars": [["Sadalsuud (β Aqr)", 21.526, -5.5712, 2.9], ["Sadalmelik (α Aqr)", 22.0964, -0.3199, 3.0], ["Sadachbia (γ Aqr)", 22.3609, -1.3873, 3.8], ["Skat (δ Aqr)", 22.9108, -15.8208, 3.3], ["Ancha (θ Aqr)", 22.2806, -7.7833, 4.2], ["Albali (ε Aqr)", 20.7946, -9.4958, 3.8], ["ζ Aquarii", 22.4807, -0.0199, 3.7], ["η Aquarii", 22.5895, -0.1176, 4.0]], "lines": [[5, 0, 1, 2, 6, 7], [2, 4, 3]], "vic": "Capricorno, Pesce Australe, Gru, Fenice, Balena, Pegaso, Equuleo, Aquila", "mess": "M2, M72, M73 (ammassi), NGC 7293 (Nebulosa Elica)", "nome_stella": "Sadalsuud (β Aqr)", "mag": 2.9}, {"n": "Pesci", "lat": "Pisces", "guide": 0, "area": 889, "mito": "Afrodite ed Eros che si legano con una corda e si gettano nel fiume per fuggire dal mostro Tifone.", "stars": [["Alpherg (η Psc)", 1.5247, 15.3458, 3.6], ["Alrescha (α Psc)", 2.034, 2.7637, 3.8], ["ν Piscium", 1.6877, 5.4876, 4.4], ["ο Piscium", 1.7563, 9.1577, 4.3], ["γ Piscium", 23.2863, 3.2823, 3.7], ["ω Piscium", 23.9882, 6.8634, 4.0]], "lines": [], "vic": "Andromeda, Triangolo, Ariete, Balena, Acquario, Pegaso", "mess": "M74 (galassia a spirale)", "nome_stella": "Alpherg (η Psc)", "mag": 3.6}], AUSTR = [["Acrux (α Cru)", 12.4433, -63.0991, 0.77], ["Mimosa (β Cru)", 12.7954, -59.6886, 1.25], ["Gacrux (γ Cru)", 12.5194, -57.1132, 1.64], ["Imai (δ Cru)", 12.2524, -58.7489, 2.8], ["Rigil Kentaurus (α Cen)", 14.6601, -60.8339, -0.01], ["Hadar (β Cen)", 14.0637, -60.373, 0.61], ["Canopo", 6.3992, -52.6957, -0.74], ["Achernar", 1.6286, -57.2367, 0.46], ["Sirio", 6.7525, -16.7161, -1.46], ["Rigel", 5.2423, -8.2016, 0.13], ["Betelgeuse", 5.9195, 7.4071, 0.5], ["Fomalhaut", 22.9608, -29.6222, 1.16], ["Arturo", 14.261, 19.1824, -0.05], ["Vega", 18.6156, 38.7837, 0.03], ["Altair", 19.8464, 8.8683, 0.76], ["Polaris", 2.5303, 89.2641, 2.0], ["Dubhe (Orsa Maggiore)", 11.0621, 61.7508, 1.8]], LINES_A = [[2, 0], [1, 3], [4, 5]], NUBI = [["Grande Nube di Magellano", 5.393, -69.75, 5.0], ["Piccola Nube di Magellano", 0.878, -72.83, 2.6], ["Nebulosa della Carina", 10.75, -59.87, 1.5]], PLACES = [["Macapá (Brasile)", 0.0349, -51.0664, -3], ["Quito (Ecuador)", -0.1807, -78.4678, -5], ["Libreville (Gabon)", 0.4162, 9.4673, 1], ["Kampala (Uganda)", 0.3476, 32.5825, 3], ["Nairobi (Kenya)", -1.2921, 36.8219, 3], ["Singapore", 1.3521, 103.8198, 8], ["Pontianak (Indonesia)", -0.0263, 109.3425, 7], ["Altro (coordinate a mano)", null, null, null]];
+const BOUNDS = [["Pesci",351.5,28.8],["Ariete",28.8,53.4],["Toro",53.4,90.1],["Gemelli",90.1,118.2],["Cancro",118.2,138.2],["Leone",138.2,174.1],["Vergine",174.1,217.8],["Bilancia",217.8,241.1],["Scorpione",241.1,248.0],["Ofiuco",248.0,266.3],["Sagittario",266.3,299.7],["Capricorno",299.7,327.9],["Acquario",327.9,351.5]];
+const RAD = Math.PI / 180, MESI_L = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const mod = (a, n) => ((a % n) + n) % n, $ = id => document.getElementById(id), p2 = n => String(Math.floor(n)).padStart(2, "0");
+const fmt = (n, d) => n.toLocaleString("it-IT", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const hm = h => { h = mod(h, 24); const m = Math.round(h * 60); return p2(Math.floor(m / 60) % 24) + ":" + p2(m % 60); };
+let LAT = 0.0349, LON = -51.0664, OFF = -3, anim = null, animMode = null;
+function parseDate(s) { const [y, m, d] = s.split("-").map(Number); return { y, m, d }; }
+function stateAt(dateStr, h) {
+    const { y, m, d } = parseDate(dateStr), ms = Date.UTC(y, m - 1, d) + (h - OFF) * 3600000, jd = ms / 86400000 + 2440587.5, T = (jd - 2451545) / 36525;
+    const gmst = mod(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T, 360);
+    return { y, m, d, h, ms, jd, T, yrs: (jd - 2451545) / 365.25, lst: mod(gmst + LON, 360) / 15, eps: 23.4392911 - 0.0130042 * T };
+}
+function precess(ra, dec, yrs) { const a = ra * 15 * RAD, d = dec * RAD; return [ra + (3.075 + 1.336 * Math.sin(a) * Math.tan(d)) * yrs / 3600, dec + 20.04 * Math.cos(a) * yrs / 3600]; }
+function altaz(ra, dec, lst) {
+    const H = (lst - ra) * 15 * RAD, d = dec * RAD, f = LAT * RAD, sa = Math.sin(d) * Math.sin(f) + Math.cos(d) * Math.cos(f) * Math.cos(H), alt = Math.asin(sa);
+    let ca = (Math.sin(d) - sa * Math.sin(f)) / (Math.cos(alt) * Math.cos(f)); ca = Math.max(-1, Math.min(1, isNaN(ca) ? 0 : ca));
+    let az = Math.acos(ca); if (Math.sin(H) > 0) az = 2 * Math.PI - az; return { alt: alt / RAD, az: az / RAD };
+}
+function eclToEq(lon, lat, eps) { const l = lon * RAD, b = lat * RAD, e = eps * RAD, sd = Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l); const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)); return [mod(ra / RAD, 360) / 15, Math.asin(sd) / RAD]; }
+function sunLon(jd) { const T = (jd - 2451545) / 36525, L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T, M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * RAD; const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M) + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M); return mod(L0 + C - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * T) * RAD), 360); }
+function conOfLon(lon, yrs) { const l = mod(lon - 50.29 * yrs / 3600, 360); for (const [n, a, b] of BOUNDS) if (a < b ? (l >= a && l < b) : (l >= a || l < b)) return n; return "?"; }
+function sunData(S) { const lon = sunLon(S.jd), eq = eclToEq(lon, 0, S.eps), aa = altaz(eq[0], eq[1], S.lst); return { ra: eq[0], dec: eq[1], alt: aa.alt, az: aa.az, con: conOfLon(lon, S.yrs) }; }
+function sep(r1, d1, r2, d2) { const a = r1 * 15 * RAD, b = r2 * 15 * RAD, x = d1 * RAD, y = d2 * RAD; return Math.acos(Math.max(-1, Math.min(1, Math.sin(x) * Math.sin(y) + Math.cos(x) * Math.cos(y) * Math.cos(a - b)))) / RAD; }
+const WINDS = ["N","NE","E","SE","S","SO","O","NO"], wind = az => WINDS[Math.round(mod(az, 360) / 45) % 8];
+function twilight(a) { return a > 0 ? "Giorno" : (a > -6 ? "Crepuscolo civile" : (a > -12 ? "Crepuscolo nautico" : (a > -18 ? "Crepuscolo astronomico" : "Notte piena"))); }
+function lerpC(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+function skyColor(alt) { const night = [2,6,23], twil = [24,46,96], dusk = [74,120,190], day = [110,170,230]; if (alt <= -18) return night; if (alt <= -6) return lerpC(night, twil, (alt + 18) / 12); if (alt <= 0) return lerpC(twil, dusk, (alt + 6) / 6); return lerpC(dusk, day, Math.min(1, alt / 12)); }
+const css = c => "rgb(" + c.join(",") + ")";
+/* ---------- disegno ---------- */
+function draw(S) {
+    const cv = $("cv"), ctx = cv.getContext("2d"), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = Math.max(380, Math.min(600, Math.round(w * 0.5)));
+    cv.style.height = h + "px"; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = w, H = h, cAz = parseFloat($("viewSelect").value), half = (cAz === 180 || cAz === 0) ? 130 : 100, HY = H * 0.80, KY = (HY - 14) / 90;
+    const P = (az, alt) => { const d = mod(az - cAz + 180, 360) - 180; return { x: W / 2 + d / half * W / 2, y: HY - alt * KY, ok: Math.abs(d) <= half + 6 }; };
+    const sun = sunData(S), sc = skyColor(sun.alt), dark = sun.alt <= -12, starA = Math.max(0.1, Math.min(1, (-sun.alt - 3) / 9));
+    const g = ctx.createLinearGradient(0, 0, 0, HY); g.addColorStop(0, css(sc)); g.addColorStop(1, css(lerpC(sc, [30, 45, 80], 0.5))); ctx.fillStyle = g; ctx.fillRect(0, 0, W, HY); ctx.fillStyle = "#050811"; ctx.fillRect(0, HY, W, H - HY);
+    if ($("cGrid").checked) { ctx.strokeStyle = "rgba(148,163,184,.14)"; ctx.fillStyle = "rgba(148,163,184,.55)"; ctx.font = "10px Segoe UI"; ctx.lineWidth = 1; ctx.textAlign = "left"; for (let a = 15; a <= 75; a += 15) { ctx.beginPath(); ctx.moveTo(0, HY - a * KY); ctx.lineTo(W, HY - a * KY); ctx.stroke(); ctx.fillText(a + "°", 4, HY - a * KY - 3); } for (let az = 0; az < 360; az += 15) { const p = P(az, 0); if (!p.ok) continue; ctx.beginPath(); ctx.moveTo(p.x, HY); ctx.lineTo(p.x, 8); ctx.stroke(); } }
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, HY); ctx.lineTo(W, HY); ctx.stroke(); ctx.font = "bold 12px Segoe UI"; ctx.textAlign = "center";
+    [["NORD",0],["NE",45],["EST",90],["SE",135],["SUD",180],["SO",225],["OVEST",270],["NO",315]].forEach(([n, az]) => { const p = P(az, 0); if (p.ok && p.x > 8 && p.x < W - 8) { ctx.fillStyle = n.length > 2 ? "#e2e8f0" : "#94a3b8"; ctx.fillText(n, p.x, HY + 20); } });
+    function poly(pts, stroke, lw, dash) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.beginPath(); let pen = false, px = 0; pts.forEach(p => { if (!p.ok || p.y > H + 40 || (pen && Math.abs(p.x - px) > W * 0.3)) { pen = false; if (!p.ok) return; } if (!pen) { ctx.moveTo(p.x, p.y); pen = true; } else ctx.lineTo(p.x, p.y); px = p.x; }); ctx.stroke(); ctx.setLineDash([]); }
+    if ($("cEq").checked) { const pts = []; for (let r = 0; r <= 24; r += 0.05) { const a = altaz(r, 0, S.lst); pts.push(P(a.az, a.alt)); } poly(pts, "rgba(16,185,129,.85)", 2); }
+    if ($("cEcl").checked) [[0,3,null],[8,1,[5,5]],[-8,1,[5,5]]].forEach(([b, lw, dash]) => { const pts = []; for (let l = 0; l <= 360; l += 1) { const e = eclToEq(l, b, S.eps), a = altaz(e[0], e[1], S.lst); pts.push(P(a.az, a.alt)); } poly(pts, b === 0 ? "rgba(244,63,94,.9)" : "rgba(244,63,94,.35)", lw, dash); });
+    // poli celesti sull'orizzonte e zenit
+    [[0, "polo nord celeste"], [180, "polo sud celeste"]].forEach(([az, n]) => { const q = P(az, Math.abs(LAT) < 0.5 ? Math.abs(LAT) : (az === 0 ? (LAT >= 0 ? LAT : -LAT * 0) : -LAT)); const alt = az === 0 ? LAT : -LAT; if (alt < -1 || !q.ok) return; const qq = P(az, Math.max(0, alt)); ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(qq.x, qq.y, 6, 0, 7); ctx.moveTo(qq.x - 9, qq.y); ctx.lineTo(qq.x + 9, qq.y); ctx.moveTo(qq.x, qq.y - 9); ctx.lineTo(qq.x, qq.y + 9); ctx.stroke(); ctx.fillStyle = "#fde68a"; ctx.font = "bold 10px Segoe UI"; ctx.textAlign = "left"; ctx.fillText(n + " (" + fmt(Math.max(0, alt), 1) + "°)", qq.x + 10, qq.y - 8); });
+    const zen = P(cAz, 90); ctx.fillStyle = "rgba(251,191,36,.6)"; ctx.font = "10px Segoe UI"; ctx.textAlign = "left"; ctx.fillText("zenit", W / 2 + 6, 12);
+    const ga = altaz(0, 0, S.lst), gp = P(ga.az, ga.alt); if (gp.ok && ga.alt > -8) { ctx.fillStyle = "#f59e0b"; ctx.font = "bold 22px Segoe UI"; ctx.textAlign = "center"; ctx.fillText("*", gp.x, gp.y + 9); ctx.font = "bold 10px Segoe UI"; ctx.fillStyle = "#fde68a"; ctx.fillText("punto γ (equinozio, nei Pesci)", gp.x, gp.y - 10); }
+    if ($("cRef").checked) {
+        NUBI.forEach(([n, ra, dec, r]) => { const q = precess(ra, dec, S.yrs), a = altaz(q[0], q[1], S.lst), p = P(a.az, a.alt); if (!p.ok || a.alt < -2) return; const rr = r * KY, gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr); gr.addColorStop(0, "rgba(186,230,253," + (0.55 * starA + 0.1) + ")"); gr.addColorStop(1, "rgba(186,230,253,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 7); ctx.fill(); ctx.fillStyle = "rgba(186,230,253," + (0.5 + 0.5 * starA) + ")"; ctx.font = "9px Segoe UI"; ctx.textAlign = "center"; ctx.fillText(n.replace("Nube di Magellano", "Nube").replace("Nebulosa della ", "Neb. "), p.x, p.y + rr + 10); });
+        const ap = AUSTR.map(s => { const q = precess(s[1], s[2], S.yrs), a = altaz(q[0], q[1], S.lst), p = P(a.az, a.alt); p.alt = a.alt; p.mag = s[3]; p.name = s[0]; return p; });
+        LINES_A.forEach(L => { const p1 = ap[L[0]], p2_ = ap[L[1]]; if (p1.ok && p2_.ok && p1.alt > -3 && p2_.alt > -3) { ctx.strokeStyle = "rgba(251,191,36," + (0.2 + 0.5 * starA) + ")"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2_.x, p2_.y); ctx.stroke(); } });
+        ap.forEach(p => { if (!p.ok || p.alt < -1) return; const r = Math.max(1.6, 4.8 - p.mag * 1.05); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fillStyle = "rgba(253,230,138," + (0.2 + 0.8 * starA) + ")"; ctx.fill(); if ($("cStars").checked) { ctx.font = "italic 10px Segoe UI"; ctx.fillStyle = "rgba(253,230,138," + (0.35 + 0.65 * starA) + ")"; ctx.textAlign = "left"; ctx.fillText(p.name.replace(/ \(.*/, ""), p.x + 6, p.y + 12); } });
+    }
+    CON.forEach(c => {
+        const pts = c.stars.map(s => { const q = precess(s[1], s[2], S.yrs), a = altaz(q[0], q[1], S.lst), p = P(a.az, a.alt); p.alt = a.alt; p.mag = s[3]; p.name = s[0]; return p; });
+        if ($("cFig").checked) c.lines.forEach(L => { ctx.strokeStyle = "rgba(125,190,255," + (0.18 + 0.4 * starA) + ")"; ctx.lineWidth = 1.3; ctx.beginPath(); let pen = false; L.forEach(i => { const p = pts[i]; if (!p.ok || p.alt < -3) { pen = false; return; } if (!pen) { ctx.moveTo(p.x, p.y); pen = true; } else ctx.lineTo(p.x, p.y); }); ctx.stroke(); });
+        let sx = 0, sy = 0, n = 0;
+        pts.forEach((p, i) => { if (!p.ok || p.alt < -1) return; const r = Math.max(1.3, 4.6 - p.mag * 1.05); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fillStyle = "rgba(255,255,255," + (0.15 + 0.85 * starA) + ")"; if (dark) { ctx.shadowColor = "#bae6fd"; ctx.shadowBlur = r * 2; } ctx.fill(); ctx.shadowBlur = 0; sx += p.x; sy += p.y; n++; if ($("cStars").checked && i === c.guide) { ctx.font = "italic 10px Segoe UI"; ctx.fillStyle = "rgba(226,232,240," + (0.3 + 0.7 * starA) + ")"; ctx.textAlign = "left"; ctx.fillText(p.name.replace(/ \(.*/, ""), p.x + 6, p.y + 12); } });
+        if ($("cNames").checked && n) { ctx.font = "bold 13px Segoe UI"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(56,189,248," + (0.4 + 0.6 * starA) + ")"; ctx.fillText(c.n.toUpperCase(), sx / n, sy / n - 16); }
+    });
+    const sp = P(sun.az, sun.alt); if (sp.ok) { ctx.globalAlpha = sun.alt < -2 ? 0.5 : 1; ctx.beginPath(); ctx.arc(sp.x, sp.y, 11, 0, 7); ctx.fillStyle = "#fde047"; ctx.shadowColor = "#facc15"; ctx.shadowBlur = 22; ctx.fill(); ctx.shadowBlur = 0; ctx.font = "bold 11px Segoe UI"; ctx.fillStyle = "#fef3c7"; ctx.textAlign = "left"; ctx.fillText("Sole" + (sun.alt < 0 ? " (sotto l'orizzonte)" : "") + " - " + sun.con, sp.x + 15, sp.y + 4); ctx.globalAlpha = 1; }
+    return sun;
+}
+function rose(rows) {
+    const R = 120, c = 160, s = [];
+    s.push('<circle cx="' + c + '" cy="' + c + '" r="' + R + '" fill="#0c1428" stroke="#475569"/>');
+    for (let a = 0; a < 360; a += 45) { const x = c + R * Math.sin(a * RAD), y = c - R * Math.cos(a * RAD); s.push('<line x1="' + c + '" y1="' + c + '" x2="' + x + '" y2="' + y + '" stroke="#1e293b"/>'); }
+    [["N",0],["E",90],["S",180],["O",270]].forEach(([n, a]) => { s.push('<text x="' + (c + (R + 14) * Math.sin(a * RAD)) + '" y="' + (c - (R + 14) * Math.cos(a * RAD) + 4) + '" fill="#e2e8f0" font-size="12" font-weight="bold" text-anchor="middle">' + n + '</text>'); });
+    rows.forEach(r => { [[r.rise, "#34d399"], [r.set, "#f59e0b"]].forEach(([az, col]) => { const x = c + R * Math.sin(az * RAD), y = c - R * Math.cos(az * RAD); s.push('<circle cx="' + x + '" cy="' + y + '" r="4" fill="' + col + '"/>'); const lx = c + (R - 16) * Math.sin(az * RAD), ly = c - (R - 16) * Math.cos(az * RAD); s.push('<text x="' + lx + '" y="' + (ly + 3) + '" fill="' + col + '" font-size="8.5" text-anchor="' + (az < 180 ? "end" : "start") + '">' + r.n.slice(0, 3) + '</text>'); }); });
+    $("rose").innerHTML = s.join("");
+}
+function tables(S, sun) {
+    const dt = S.d + " " + MESI_L[S.m - 1] + " " + S.y;
+    $("status").innerHTML = '<div class="tile"><b>Quando</b><span>' + dt + ", " + hm(S.h) + '</span><small>ora civile UTC' + (OFF >= 0 ? "+" : "−") + Math.abs(OFF) + '</small></div>' +
+        '<div class="tile"><b>Tempo siderale locale</b><span>' + p2(Math.floor(S.lst)) + "h " + p2((S.lst % 1) * 60) + 'm</span><small>È l\'ascensione retta che culmina in questo istante</small></div>' +
+        '<div class="tile"><b>Il Sole</b><span>' + fmt(sun.alt, 1) + '° d\'altezza</span><small>' + twilight(sun.alt) + " • in " + sun.con + '</small></div>' +
+        '<div class="tile"><b>Latitudine</b><span>' + fmt(Math.abs(LAT), 2) + "° " + (LAT >= 0 ? "N" : "S") + '</span><small>' + (Math.abs(LAT) < 0.5 ? 'Ogni stella sta sopra l\'orizzonte 11 h 58 min' : 'Fuori dall\'equatore la durata dipende dalla declinazione') + '</small></div>';
+    const L0 = stateAt(S.y + "-" + p2(S.m) + "-" + p2(S.d), 0).lst, rows = [];
+    $("tRise").innerHTML = CON.map(c => {
+        const s = c.stars[c.guide], q = precess(s[1], s[2], S.yrs), a = altaz(q[0], q[1], S.lst), d = q[1], f = LAT * RAD;
+        const cosA = Math.sin(d * RAD) / Math.cos(f), azR = Math.acos(Math.max(-1, Math.min(1, cosA))) / RAD, azS = 360 - azR;
+        const cosH = -Math.tan(f) * Math.tan(d * RAD), H0 = Math.acos(Math.max(-1, Math.min(1, cosH))) / RAD / 15;
+        const transit = mod(q[0] - L0, 24) / 1.00273790935, rise = transit - H0 / 1.00273790935, set = transit + H0 / 1.00273790935;
+        const mx = 90 - Math.abs(LAT - d), side = d > LAT ? "Nord" : (d < LAT ? "Sud" : "zenit");
+        rows.push({ n: c.n, rise: azR, set: azS });
+        const st = a.alt < 0 ? "<span class='vis-no'>sotto l'orizzonte</span>" : "<span class='" + (a.alt > 40 ? "vis-ok" : "vis-low") + "'>" + fmt(a.alt, 0) + "° a " + wind(a.az) + "</span>";
+        return "<tr><td><b>" + c.n + "</b></td><td>" + s[0] + "</td><td>" + (d > 0 ? "+" : "−") + fmt(Math.abs(d), 1) + "°</td><td>" + fmt(azR, 0) + "° (" + wind(azR) + ")</td><td>" + fmt(azS, 0) + "° (" + wind(azS) + ")</td><td>" + fmt(mx, 0) + "°</td><td>" + side + " dello zenit</td><td>" + hm(rise) + "</td><td>" + hm(transit) + "</td><td>" + hm(set) + "</td><td>" + st + "</td></tr>";
+    }).join(""); rose(rows);
+}
+function refresh() { const h = $("timeSelect").value.split(":").map(Number), S = stateAt($("dateSelect").value, (h[0] || 0) + (h[1] || 0) / 60), sun = draw(S); tables(S, sun); }
+function shiftDate(days) { const { y, m, d } = parseDate($("dateSelect").value), dt = new Date(Date.UTC(y, m - 1, d + days)); $("dateSelect").value = dt.getUTCFullYear() + "-" + p2(dt.getUTCMonth() + 1) + "-" + p2(dt.getUTCDate()); }
+function shiftTime(min) { let t = Math.round($("timeSelect").value.split(":").reduce((a, b, i) => a + (i ? b / 60 : +b), 0) * 60) + min; while (t >= 1440) { t -= 1440; shiftDate(1); } while (t < 0) { t += 1440; shiftDate(-1); } $("timeSelect").value = p2(Math.floor(t / 60)) + ":" + p2(t % 60); }
+function stopAnim() { if (anim) { clearInterval(anim); anim = null; } $("btnDays").textContent = "▶ Scorri i giorni"; $("btnHours").textContent = "▶ Scorri le ore"; $("btnDays").classList.remove("stop"); $("btnHours").classList.remove("stop"); animMode = null; }
+function startAnim(m) { const was = animMode; stopAnim(); if (was === m) return; animMode = m; if (m === "days") { $("btnDays").textContent = "■ Ferma"; $("btnDays").classList.add("stop"); anim = setInterval(() => { shiftDate(1); refresh(); }, 80); } else { $("btnHours").textContent = "■ Ferma"; $("btnHours").classList.add("stop"); anim = setInterval(() => { shiftTime(10); refresh(); }, 70); } }
+function setPlace(i) { const p = PLACES[i]; if (p[1] !== null) { LAT = p[1]; LON = p[2]; OFF = p[3]; } $("lat").value = fmt(LAT, 2).replace(",", "."); $("lon").value = fmt(LON, 2).replace(",", "."); $("off").value = OFF; }
+(function init() {
+    $("place").innerHTML = PLACES.map((p, i) => '<option value="' + i + '">' + p[0] + "</option>").join("");
+    $("place").onchange = () => { setPlace(+$("place").value); refresh(); };
+    const chg = () => { const la = parseFloat($("lat").value), lo = parseFloat($("lon").value), of = parseFloat($("off").value); if (!isNaN(la) && !isNaN(lo) && !isNaN(of)) { LAT = Math.max(-89.9, Math.min(89.9, la)); LON = lo; OFF = of; $("place").value = PLACES.length - 1; refresh(); } };
+    ["lat", "lon", "off"].forEach(id => $(id).addEventListener("input", chg));
+    ["dateSelect", "timeSelect", "viewSelect"].forEach(id => $(id).addEventListener("input", refresh)); ["cFig","cNames","cStars","cEq","cEcl","cGrid","cRef"].forEach(id => $(id).addEventListener("change", refresh));
+    $("btnDays").onclick = () => startAnim("days"); $("btnHours").onclick = () => startAnim("hours");
+    $("btnReset").onclick = () => { stopAnim(); $("dateSelect").value = "2026-07-04"; $("timeSelect").value = "21:00"; $("viewSelect").value = "180"; $("place").value = 0; setPlace(0); refresh(); };
+    window.addEventListener("resize", refresh); setPlace(0); refresh();
+})();
+</script>
+</body>
+</html>
